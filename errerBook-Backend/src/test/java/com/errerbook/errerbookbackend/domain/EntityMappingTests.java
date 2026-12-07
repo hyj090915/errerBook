@@ -127,6 +127,32 @@ class EntityMappingTests {
 	}
 
 	@Test
+	void editingCardTextPreservesIndependentlyUpdatedCounts() {
+		jdbc.update("UPDATE cards SET view_count = 10, score = 2.4 WHERE id = ?", card.getId());
+		card.setTitle("Updated solution");
+		flushAndClear();
+
+		Card stored = entities.find(Card.class, card.getId());
+		assertThat(stored.getTitle()).isEqualTo("Updated solution");
+		assertThat(stored.getViewCount()).isEqualTo(10);
+		assertThat(stored.getScore()).isEqualTo(2.4);
+	}
+
+	@Test
+	void editingPreviouslyLoadedContentCannotRestoreDeletedRows() {
+		Comment comment = persist(new Comment(card, author, "Before edit"));
+		jdbc.update("UPDATE cards SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?", card.getId());
+		jdbc.update("UPDATE comments SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?", comment.getId());
+
+		card.setTitle("After edit");
+		comment.setContent("After edit");
+		flushAndClear();
+
+		assertThat(entities.find(Card.class, card.getId())).isNull();
+		assertThat(entities.find(Comment.class, comment.getId())).isNull();
+	}
+
+	@Test
 	void limitsViewsToOnePerCardActorAndDay() {
 		LocalDate day = LocalDate.of(2026, 12, 7);
 		UUID guestKey = UUID.randomUUID();
