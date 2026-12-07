@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain;
+package com.errerbook.errerbookbackend.domain.comment;
 
 import java.time.LocalDateTime;
 
@@ -18,6 +18,10 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.UpdateTimestamp;
+
+import com.errerbook.errerbookbackend.common.persistence.IdentifiedEntity;
+import com.errerbook.errerbookbackend.domain.card.Card;
+import com.errerbook.errerbookbackend.domain.user.User;
 
 @Entity
 @Table(name = "comments")

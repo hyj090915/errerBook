@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain;
+package com.errerbook.errerbookbackend.common.persistence;
 
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;

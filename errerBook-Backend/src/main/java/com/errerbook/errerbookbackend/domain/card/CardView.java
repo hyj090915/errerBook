@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain;
+package com.errerbook.errerbookbackend.domain.card;
 
 import java.time.LocalDate;
 import java.util.Objects;
@@ -17,6 +17,9 @@ import lombok.NoArgsConstructor;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+
+import com.errerbook.errerbookbackend.common.persistence.IdentifiedEntity;
+import com.errerbook.errerbookbackend.domain.user.User;
 
 @Entity
 @Table(name = "card_views")

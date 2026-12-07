@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain;
+package com.errerbook.errerbookbackend.domain.errorentry;
 
 public enum Difficulty {
 	BEGINNER,

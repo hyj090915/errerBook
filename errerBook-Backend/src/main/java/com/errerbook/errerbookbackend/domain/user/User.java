@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain;
+package com.errerbook.errerbookbackend.domain.user;
 
 import java.time.LocalDateTime;
 
@@ -11,6 +11,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import org.hibernate.annotations.CreationTimestamp;
+
+import com.errerbook.errerbookbackend.common.persistence.IdentifiedEntity;
 
 @Entity
 @Table(name = "users")

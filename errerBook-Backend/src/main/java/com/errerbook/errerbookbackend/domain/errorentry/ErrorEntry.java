@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain;
+package com.errerbook.errerbookbackend.domain.errorentry;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -18,6 +18,13 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import org.hibernate.annotations.CreationTimestamp;
+
+import com.errerbook.errerbookbackend.common.persistence.IdentifiedEntity;
+import com.errerbook.errerbookbackend.domain.book.Book;
+import com.errerbook.errerbookbackend.domain.card.Card;
+import com.errerbook.errerbookbackend.domain.card.RawType;
+import com.errerbook.errerbookbackend.domain.category.Category;
+import com.errerbook.errerbookbackend.domain.user.User;
 
 @Entity
 @Table(name = "error_entries")
