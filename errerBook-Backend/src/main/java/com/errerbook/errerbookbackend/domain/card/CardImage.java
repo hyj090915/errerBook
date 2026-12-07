@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain;
+package com.errerbook.errerbookbackend.domain.card;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -11,11 +11,13 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import com.errerbook.errerbookbackend.common.persistence.IdentifiedEntity;
+
 @Entity
-@Table(name = "card_steps")
+@Table(name = "card_images")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class CardStep extends IdentifiedEntity {
+public class CardImage extends IdentifiedEntity {
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "card_id", nullable = false)
@@ -24,12 +26,12 @@ public class CardStep extends IdentifiedEntity {
 	@Column(name = "sort_order", nullable = false)
 	private int sortOrder;
 
-	@Column(nullable = false)
-	private String content;
+	@Column(name = "s3_key", nullable = false, unique = true)
+	private String s3Key;
 
-	public CardStep(Card card, int sortOrder, String content) {
+	public CardImage(Card card, int sortOrder, String s3Key) {
 		this.card = card;
 		this.sortOrder = sortOrder;
-		this.content = content;
+		this.s3Key = s3Key;
 	}
 }

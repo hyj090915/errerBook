@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain;
+package com.errerbook.errerbookbackend.domain.card;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -22,6 +22,10 @@ import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.UpdateTimestamp;
+
+import com.errerbook.errerbookbackend.common.persistence.IdentifiedEntity;
+import com.errerbook.errerbookbackend.domain.errorentry.ErrorEntry;
+import com.errerbook.errerbookbackend.domain.user.User;
 
 @Entity
 @Table(name = "cards")

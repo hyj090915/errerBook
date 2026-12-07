@@ -17,6 +17,24 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.errerbook.errerbookbackend.domain.book.Book;
+import com.errerbook.errerbookbackend.domain.card.Card;
+import com.errerbook.errerbookbackend.domain.card.CardEnv;
+import com.errerbook.errerbookbackend.domain.card.CardImage;
+import com.errerbook.errerbookbackend.domain.card.CardLink;
+import com.errerbook.errerbookbackend.domain.card.CardStep;
+import com.errerbook.errerbookbackend.domain.card.CardView;
+import com.errerbook.errerbookbackend.domain.card.EnvironmentKind;
+import com.errerbook.errerbookbackend.domain.card.HttpMethod;
+import com.errerbook.errerbookbackend.domain.card.RawType;
+import com.errerbook.errerbookbackend.domain.category.Category;
+import com.errerbook.errerbookbackend.domain.comment.Comment;
+import com.errerbook.errerbookbackend.domain.errorentry.Difficulty;
+import com.errerbook.errerbookbackend.domain.errorentry.ErrorEntry;
+import com.errerbook.errerbookbackend.domain.user.User;
+import com.errerbook.errerbookbackend.domain.vote.Vote;
+import com.errerbook.errerbookbackend.domain.vote.VoteType;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 

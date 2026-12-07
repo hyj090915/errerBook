@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain;
+package com.errerbook.errerbookbackend.domain.vote;
 
 import java.time.LocalDateTime;
 
@@ -18,6 +18,10 @@ import lombok.Setter;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+
+import com.errerbook.errerbookbackend.common.persistence.IdentifiedEntity;
+import com.errerbook.errerbookbackend.domain.card.Card;
+import com.errerbook.errerbookbackend.domain.user.User;
 
 @Entity
 @Table(name = "votes")
