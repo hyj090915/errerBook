@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain.vote.dto;
+package com.errerbook.errerbookbackend.domain.vote.dto.request;
 
 import com.errerbook.errerbookbackend.domain.vote.entity.VoteType;
 

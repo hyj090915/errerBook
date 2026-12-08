@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain.user.dto;
+package com.errerbook.errerbookbackend.domain.user.dto.request;
 
 // POST /api/auth/signup 회원가입 요청
 public record SignupRequest(

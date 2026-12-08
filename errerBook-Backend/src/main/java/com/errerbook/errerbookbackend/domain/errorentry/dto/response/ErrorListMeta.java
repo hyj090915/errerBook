@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain.errorentry.dto;
+package com.errerbook.errerbookbackend.domain.errorentry.dto.response;
 
 import com.errerbook.errerbookbackend.global.common.PageInfo;
 
