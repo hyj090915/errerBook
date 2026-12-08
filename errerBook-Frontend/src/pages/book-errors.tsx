@@ -68,35 +68,24 @@ function ErrorList({ book, categories }: { book: Book; categories: Category[] })
           <h1>{book.name} 도감</h1><span>오류 {book.errorCount}개</span>
         </div>
         <SearchForm multiline label={`${book.name} 도감에서 오류 검색`} value={q}
-          placeholder="오류 메시지, 코드 또는 증상으로 검색"
+          placeholder="오류 제목, 예외명, 로그로 검색"
           onSearch={(query) => update({ q: query })} />
-        <p>오류 원문을 통째로 붙여넣어도 검색할 수 있어요.</p>
       </header>
 
-      <section className="filter-panel" aria-label="오류 필터">
-        <fieldset>
-          <legend>카테고리</legend>
-          <div className="filter-chips">
-            <button type="button" aria-pressed={!category} onClick={() => update({ category: '' })}>전체</button>
-            {categories.map((item) => (
-              <button key={item.code} type="button" aria-pressed={category === item.code}
-                onClick={() => update({ category: item.code })}>
-                <span style={{ background: item.colorHex }} aria-hidden="true" />{item.name}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>난이도</legend>
-          <div className="filter-chips">
-            <button type="button" aria-pressed={!difficulty} onClick={() => update({ difficulty: '' })}>전체</button>
-            {Object.entries(difficulties).map(([key, item]) => (
-              <button key={key} type="button" aria-pressed={difficulty === key}
-                onClick={() => update({ difficulty: key })}>{item.label} <span aria-hidden="true">{'★'.repeat(item.stars)}</span></button>
-            ))}
-          </div>
-        </fieldset>
-      </section>
+      <div className="filter-panel" role="group" aria-label="오류 필터">
+        <label><span>카테고리</span>
+          <select value={category} onChange={(event) => update({ category: event.target.value })}>
+            <option value="">모든 카테고리</option>
+            {categories.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+          </select>
+        </label>
+        <label><span>난이도</span>
+          <select value={difficulty} onChange={(event) => update({ difficulty: event.target.value })}>
+            <option value="">모든 난이도</option>
+            {Object.entries(difficulties).map(([key, item]) => <option key={key} value={key}>{item.label}</option>)}
+          </select>
+        </label>
+      </div>
 
       <section className="results-section" aria-labelledby="results-title">
         <div className="section-toolbar">
@@ -115,7 +104,10 @@ function ErrorList({ book, categories }: { book: Book; categories: Category[] })
             </p>
           )}
           {errors.data.content.length ? <>
-            <div className="error-grid">{errors.data.content.map((entry) => <ErrorCard key={entry.errorId} entry={entry} />)}</div>
+            <div className="error-index">
+              <div className="error-index-header" aria-hidden="true"><span>도감 번호</span><span>오류 및 예외명</span><span>분류</span><span>정리 기록</span></div>
+              <ul>{errors.data.content.map((entry) => <li key={entry.errorId}><ErrorCard entry={entry} /></li>)}</ul>
+            </div>
             <Pagination page={page} count={errors.data.totalPages} onChange={selectPage} />
           </> : (
             <div className="notice">

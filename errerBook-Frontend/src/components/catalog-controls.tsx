@@ -55,7 +55,12 @@ export function SearchForm({ value, placeholder, label, multiline, onSearch }: {
       onSearch(field.value.trim());
     }}>
       <span className="search-icon" aria-hidden="true" />
-      {multiline ? <textarea rows={1} {...field} /> : <input type="search" {...field} />}
+      {multiline ? <textarea rows={1} {...field} onKeyDown={(event) => {
+        if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+          event.preventDefault();
+          event.currentTarget.form?.requestSubmit();
+        }
+      }} /> : <input type="search" {...field} />}
       <button className="button button-primary" type="submit">검색</button>
     </form>
   );

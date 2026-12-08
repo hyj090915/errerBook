@@ -15,14 +15,10 @@ export function Bookshelf() {
 
   return (
     <main id="main" className="page-container">
-      <section className="shelf-hero" aria-labelledby="shelf-title">
-        <div className="hero-copy">
-          <h1 id="shelf-title">도감 책장</h1>
-          <p>도감을 골라 오류와 해결법을 찾아보세요.</p>
-          <SearchForm label="도감 이름 검색" value={q} placeholder="도감 이름 검색"
+      <section className="shelf-heading" aria-labelledby="shelf-title">
+        <h1 id="shelf-title">도감 책장</h1>
+        <SearchForm label="도감 이름 검색" value={q} placeholder="도감 이름 검색 · 예: Spring, React"
             onSearch={(query) => update({ q: query })} />
-        </div>
-        <div className="hero-books" aria-hidden="true"><span /><span /><span /><span /></div>
       </section>
 
       <section className="shelf-section" aria-labelledby="collection-title">
@@ -36,9 +32,9 @@ export function Bookshelf() {
 
         {books.status !== 'ready' && <LoadState failed={books.status === 'failed'} retry={books.retry} />}
         {books.status === 'ready' && (books.data.content.length ? <>
-          <div className="book-grid">
+          <div className="shelf-deck"><div className="book-grid">
             {books.data.content.map((book) => <BookCard key={book.id} book={book} />)}
-          </div>
+          </div></div>
           <Pagination page={page} count={books.data.totalPages} onChange={selectPage} />
         </> : (
           <div className="notice">
