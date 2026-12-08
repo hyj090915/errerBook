@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
 
+import com.errerbook.errerbookbackend.domain.errorentry.dto.response.ErrorDetailResponse;
 import com.errerbook.errerbookbackend.domain.errorentry.dto.response.ErrorListResponse;
 import com.errerbook.errerbookbackend.domain.errorentry.service.ErrorEntryService;
 
@@ -29,5 +30,10 @@ public class ErrorEntryController {
 		@RequestParam(defaultValue = "12") int size
 	) {
 		return errorEntryService.findPage(bookId, q, category, difficulty, sort, page, size);
+	}
+
+	@GetMapping("/errors/{errorId}")
+	public ErrorDetailResponse findDetail(@PathVariable Long errorId) {
+		return errorEntryService.findDetail(errorId);
 	}
 }
