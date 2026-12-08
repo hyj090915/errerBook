@@ -1,5 +1,6 @@
 package com.errerbook.errerbookbackend.domain.errorentry.repository;
 
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -10,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 
 import com.errerbook.errerbookbackend.domain.card.entity.RawType;
 import com.errerbook.errerbookbackend.domain.category.dto.response.CategoryResponse;
+import com.errerbook.errerbookbackend.domain.errorentry.dto.response.ErrorDetailResponse.SimilarError;
 import com.errerbook.errerbookbackend.domain.errorentry.dto.response.ErrorListItemResponse;
 import com.errerbook.errerbookbackend.domain.errorentry.entity.Difficulty;
 import com.errerbook.errerbookbackend.domain.errorentry.service.ErrorSort;
@@ -23,6 +25,9 @@ import com.errerbook.errerbookbackend.global.util.TextSummary;
 public class ErrorEntrySearchRepository {
 
 	private static final String MATCH = "MATCH(e.name, e.fixed_value) AGAINST (:fulltext IN NATURAL LANGUAGE MODE)";
+
+	private static final int SIMILAR_CANDIDATES = 20;
+	private static final double SAME_CATEGORY_BOOST = 1.5;
 
 	private final NamedParameterJdbcTemplate jdbc;
 
@@ -61,6 +66,38 @@ public class ErrorEntrySearchRepository {
 			rs.getObject("rep_id") == null ? null : new ErrorListItemResponse.Representative(
 				rs.getInt("rep_like_count"), rs.getInt("rep_view_count"), TextSummary.summarize(rs.getString("rep_cause")))
 		));
+	}
+
+	// 같은 책의 비슷한 오류. 이름 + 고정 값 FULLTEXT 관련도, 같은 카테고리면 1.5배 가산.
+	// MySQL은 ORDER BY에서 MATCH 결과에 계산을 더하면 범위 오류를 내서, 관련도 순 후보를 받아 Java에서 가산한다.
+	// 등록 2단계에서도 입력 원문과 카테고리(null 가능)로 다시 쓴다.
+	public List<SimilarError> findSimilar(Long bookId, String text, Long categoryId, Long excludeErrorId, int limit) {
+		MapSqlParameterSource params = new MapSqlParameterSource()
+			.addValue("bookId", bookId)
+			.addValue("fulltext", text)
+			.addValue("excludeId", excludeErrorId)
+			.addValue("candidates", SIMILAR_CANDIDATES);
+		String sql = "SELECT e.id, e.number, e.name, e.category_id, b.code AS book_code, " + MATCH + " AS relevance"
+			+ " FROM error_entries e JOIN books b ON b.id = e.book_id"
+			+ " WHERE e.book_id = :bookId AND e.deleted_at IS NULL"
+			+ " AND (:excludeId IS NULL OR e.id <> :excludeId)"
+			+ " AND " + MATCH + " > 0"
+			+ " ORDER BY relevance DESC, e.id ASC"
+			+ " LIMIT :candidates";
+		record Candidate(SimilarError error, double score) {
+		}
+		return jdbc.query(sql, params, (rs, rowNum) -> {
+				boolean sameCategory = categoryId != null && categoryId == rs.getLong("category_id");
+				SimilarError error = new SimilarError(
+					rs.getLong("id"),
+					rs.getString("book_code") + "-" + String.format("%03d", rs.getInt("number")),
+					rs.getString("name"));
+				return new Candidate(error, rs.getDouble("relevance") * (sameCategory ? SAME_CATEGORY_BOOST : 1));
+			}).stream()
+			.sorted(Comparator.comparingDouble(Candidate::score).reversed())
+			.limit(limit)
+			.map(Candidate::error)
+			.toList();
 	}
 
 	public Counts count(Filter filter) {

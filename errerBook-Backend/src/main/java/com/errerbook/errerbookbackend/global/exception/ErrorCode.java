@@ -25,6 +25,7 @@ public enum ErrorCode {
 
 	// 카드
 	BOOK_NOT_FOUND(HttpStatus.NOT_FOUND, "도감을 찾을 수 없습니다."),
+	ERROR_NOT_FOUND(HttpStatus.NOT_FOUND, "오류를 찾을 수 없습니다."),
 	CARD_NOT_FOUND(HttpStatus.NOT_FOUND, "카드를 찾을 수 없습니다."),
 	SELF_VOTE(HttpStatus.BAD_REQUEST, "자기 카드에는 투표할 수 없습니다."),
 

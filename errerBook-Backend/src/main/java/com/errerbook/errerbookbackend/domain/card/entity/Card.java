@@ -163,4 +163,9 @@ public class Card {
 	public Card(ErrorEntry errorEntry, User user, String title, String rawText) {
 		this(errorEntry, user, title, RawType.RAW, rawText);
 	}
+
+	// 접힘 규칙: dislike - like >= 3 그리고 dislike >= 15
+	public boolean isFolded() {
+		return dislikeCount - likeCount >= 3 && dislikeCount >= 15;
+	}
 }
