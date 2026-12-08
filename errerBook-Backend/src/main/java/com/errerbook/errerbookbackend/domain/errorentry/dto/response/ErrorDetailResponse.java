@@ -17,7 +17,7 @@ public record ErrorDetailResponse(
 		List<SimilarError> similarErrors
 ) {
 
-	// 오류 정보. 목록 항목 필드 + 발견일
+	// 오류 정보. 목록 항목 필드(대표 카드 요약 rep 포함, 0장이면 null) + 발견일
 	public record ErrorInfo(
 			Long errorId,
 			String code,
@@ -29,6 +29,7 @@ public record ErrorDetailResponse(
 			RawType snapshotType,
 			AuthorResponse firstFinder,
 			long cardCount,
+			ErrorListItemResponse.Representative rep,
 			LocalDateTime createdAt
 	) {
 	}

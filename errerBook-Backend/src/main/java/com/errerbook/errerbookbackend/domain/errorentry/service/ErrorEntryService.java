@@ -24,8 +24,8 @@ import com.errerbook.errerbookbackend.domain.errorentry.entity.Difficulty;
 import com.errerbook.errerbookbackend.domain.errorentry.entity.ErrorEntry;
 import com.errerbook.errerbookbackend.domain.errorentry.repository.ErrorEntryRepository;
 import com.errerbook.errerbookbackend.domain.errorentry.repository.ErrorEntrySearchRepository;
-import com.errerbook.errerbookbackend.domain.errorentry.repository.ErrorEntrySearchRepository.Counts;
 import com.errerbook.errerbookbackend.domain.errorentry.repository.ErrorEntrySearchRepository.Filter;
+import com.errerbook.errerbookbackend.domain.errorentry.repository.ErrorEntrySearchRepository.Result;
 import com.errerbook.errerbookbackend.global.common.PageInfo;
 import com.errerbook.errerbookbackend.global.exception.BusinessException;
 import com.errerbook.errerbookbackend.global.exception.ErrorCode;
@@ -60,15 +60,17 @@ public class ErrorEntryService {
 		SearchQuery search = keyword == null ? null : SearchQuery.parse(keyword);
 		Filter filter = new Filter(bookId, blankToNull(category), parseDifficulty(difficulty), keyword, search);
 
-		Counts counts = searchRepository.count(filter);
-		List<ErrorListItemResponse> content = searchRepository.findPage(filter, errorSort, page * size, size);
-		int totalPages = (int) ((counts.total() + size - 1) / size);
+		// 검색어가 있으면 검색 순서로 고정하고 sort는 무시한다
+		Result result = search == null
+			? searchRepository.findPage(filter, errorSort, page * size, size)
+			: searchRepository.search(filter, page * size, size);
+		int totalPages = (int) ((result.total() + size - 1) / size);
 		return new ErrorListResponse(
-			content,
+			result.content(),
 			search == null ? null : search.fixedValue(),
-			counts.fixedMatch(),
-			search == null ? 0 : counts.total() - counts.fixedMatch(),
-			new PageInfo(page, size, counts.total(), totalPages));
+			result.fixedMatch(),
+			search == null ? 0 : result.total() - result.fixedMatch(),
+			new PageInfo(page, size, result.total(), totalPages));
 	}
 
 	public ErrorDetailResponse findDetail(Long errorId) {
@@ -77,12 +79,18 @@ public class ErrorEntryService {
 		List<Card> cards = cardRepository.findDeck(errorId);
 		String code = entry.getBook().getCode() + "-" + String.format("%03d", entry.getNumber());
 
-		ErrorInfo error = new ErrorInfo(entry.getId(), code, entry.getName(), toResponse(entry.getCategory()),
-			entry.getDifficulty(), entry.getFixedValue(), entry.getSnapshot(), entry.getSnapshotType(),
-			toAuthor(entry.getFirstFinder()), cards.size(), entry.getCreatedAt());
-		BookInfo book = new BookInfo(entry.getBook().getId(), entry.getBook().getName(), entry.getBook().getCode());
 		Long representativeCardId = cards.isEmpty() || entry.getRepresentativeCard() == null
 			? null : entry.getRepresentativeCard().getId();
+		ErrorListItemResponse.Representative rep = cards.stream()
+			.filter(card -> card.getId().equals(representativeCardId))
+			.findFirst()
+			.map(card -> new ErrorListItemResponse.Representative(card.getLikeCount(), card.getViewCount(),
+				TextSummary.summarize(card.getCause())))
+			.orElse(null);
+		ErrorInfo error = new ErrorInfo(entry.getId(), code, entry.getName(), toResponse(entry.getCategory()),
+			entry.getDifficulty(), entry.getFixedValue(), entry.getSnapshot(), entry.getSnapshotType(),
+			toAuthor(entry.getFirstFinder()), cards.size(), rep, entry.getCreatedAt());
+		BookInfo book = new BookInfo(entry.getBook().getId(), entry.getBook().getName(), entry.getBook().getCode());
 		List<CardSummary> summaries = cards.stream()
 			.map(card -> new CardSummary(card.getId(), card.getTitle(), toAuthor(card.getUser()), card.getLikeCount(),
 				TextSummary.summarize(card.getCause()), TextSummary.summarize(card.getSolution()), card.isFolded()))
@@ -92,9 +100,6 @@ public class ErrorEntryService {
 
 	private List<SimilarError> findSimilar(ErrorEntry entry) {
 		String text = entry.getFixedValue() == null ? entry.getName() : entry.getName() + " " + entry.getFixedValue();
-		if (text.strip().length() < 2) {
-			return List.of();
-		}
 		return searchRepository.findSimilar(entry.getBook().getId(), text, entry.getCategory().getId(),
 			entry.getId(), SIMILAR_LIMIT);
 	}

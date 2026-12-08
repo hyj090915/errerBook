@@ -12,7 +12,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-// FULLTEXT 검색은 커밋된 행만 보기 때문에 트랜잭션 롤백 대신 직접 넣고 지운다.
+// FULLTEXT 검색은 커밋되고 인덱스에 반영된 행만 보기 때문에 트랜잭션 롤백 대신 직접 넣고 지운다.
 @SpringBootTest
 @AutoConfigureMockMvc
 class ErrorListApiTests {
@@ -28,6 +28,7 @@ class ErrorListApiTests {
 	private int lazy;
 	private int proxy;
 	private int port;
+	private int failure;
 
 	@BeforeEach
 	void createErrors() {
@@ -36,7 +37,7 @@ class ErrorListApiTests {
 		jdbc.update("INSERT INTO books (code, name, created_at) VALUES ('TEL', '테스트 오류 목록', NOW())");
 		bookId = id("SELECT id FROM books WHERE code = 'TEL'");
 
-		lazy = entry(1, "지연 로딩 프록시 초기화 실패", "RUNTIME", "MEDIUM", "LazyInitializationException", 3);
+		lazy = entry(1, "세션 만료 후 엔티티 접근 실패", "RUNTIME", "MEDIUM", "LazyInitializationException", 3);
 		proxy = entry(2, "initialize proxy 세션 종료 후 접근", "RUNTIME", "EASY", null, 2);
 		port = entry(3, "포트 충돌", "CONFIG", "BEGINNER", "Port 8080 was already in use", 1);
 		int deleted = entry(4, "삭제된 오류", "CONFIG", "EASY", "LazyInitializationException", 1);
@@ -47,8 +48,12 @@ class ErrorListApiTests {
 		int lazyDeleted = card(lazy, "삭제된 카드", 0, 0, 0.0);
 		jdbc.update("UPDATE cards SET deleted_at = NOW() WHERE id = ?", lazyDeleted);
 		int proxyTop = card(proxy, "세션이 닫혔어요.", 5, 80, 20.0);
+		jdbc.update("INSERT INTO cards (error_entry_id, user_id, title, raw_text, created_at, updated_at) VALUES (?, ?, '포트 카드', 'HikariPool-1 - Connection is not available, request timed out after 30000ms', NOW(), NOW())", port, userId);
+		failure = entry(5, "토큰 검증 실패", "CONFIG", "HARD", "SignatureException", 1);
 		representative(lazy, lazyTop, 10.0);
 		representative(proxy, proxyTop, 20.0);
+		// InnoDB FULLTEXT는 새 행을 바로 반영하지 않을 수 있어서, 인덱스를 동기화한 뒤 검색한다
+		jdbc.execute("OPTIMIZE TABLE error_entries, cards");
 	}
 
 	@AfterEach
@@ -63,30 +68,30 @@ class ErrorListApiTests {
 	@Test
 	void popularByDefaultWithItemFields() {
 		var body = assertThat(mvc.get().uri("/api/books/{id}/errors", bookId)).hasStatusOk().bodyJson();
-		body.extractingPath("$.content[*].errorId").asArray().containsExactly(proxy, lazy, port);
+		body.extractingPath("$.content[*].errorId").asArray().containsExactly(proxy, lazy, port, failure);
 		body.extractingPath("$.content[1].code").isEqualTo("TEL-001");
-		body.extractingPath("$.content[*].cardCount").asArray().containsExactly(1, 2, 0);
+		body.extractingPath("$.content[*].cardCount").asArray().containsExactly(1, 2, 1, 0);
 		body.extractingPath("$.content[1].category.code").isEqualTo("RUNTIME");
 		body.extractingPath("$.content[1].firstFinder.nickname").isEqualTo("error-list");
 		body.extractingPath("$.content[1].rep.likeCount").isEqualTo(3);
 		body.extractingPath("$.content[1].rep.causeSummary").isEqualTo("가".repeat(45) + ".");
-		body.extractingPath("$.content[2].rep").isNull();
-		body.extractingPath("$.page.totalElements").isEqualTo(3);
+		body.extractingPath("$.content[3].rep").isNull();
+		body.extractingPath("$.page.totalElements").isEqualTo(4);
 		body.extractingPath("$.recognizedFixedValue").isNull();
 	}
 
 	@Test
 	void sortsByNumberAndRecent() {
 		assertThat(mvc.get().uri("/api/books/{id}/errors?sort=number", bookId)).hasStatusOk().bodyJson()
-			.extractingPath("$.content[*].errorId").asArray().containsExactly(lazy, proxy, port);
+			.extractingPath("$.content[*].errorId").asArray().containsExactly(lazy, proxy, port, failure);
 		assertThat(mvc.get().uri("/api/books/{id}/errors?sort=recent", bookId)).hasStatusOk().bodyJson()
-			.extractingPath("$.content[*].errorId").asArray().containsExactly(port, proxy, lazy);
+			.extractingPath("$.content[*].errorId").asArray().containsExactly(failure, port, proxy, lazy);
 	}
 
 	@Test
 	void filtersByCategoryAndDifficulty() {
 		assertThat(mvc.get().uri("/api/books/{id}/errors?category=CONFIG", bookId)).hasStatusOk().bodyJson()
-			.extractingPath("$.content[*].errorId").asArray().containsExactly(port);
+			.extractingPath("$.content[*].errorId").asArray().containsExactly(port, failure);
 		assertThat(mvc.get().uri("/api/books/{id}/errors?difficulty=easy", bookId)).hasStatusOk().bodyJson()
 			.extractingPath("$.content[*].errorId").asArray().containsExactly(proxy);
 	}
@@ -99,9 +104,24 @@ class ErrorListApiTests {
 			.hasStatusOk().bodyJson();
 		body.extractingPath("$.recognizedFixedValue").isEqualTo("LazyInitializationException");
 		body.extractingPath("$.fixedMatchCount").isEqualTo(1);
-		body.extractingPath("$.content[0].errorId").isEqualTo(lazy);
-		// 고정 값이 다른 오류는 FULLTEXT 점수 순서. 점수는 데이터 분포에 따라 달라져서 포함 여부만 본다
-		body.extractingPath("$.content[*].errorId").asArray().contains(proxy);
+		body.extractingPath("$.content[*].errorId").asArray().containsExactly(lazy, proxy);
+		body.extractingPath("$.similarCount").isEqualTo(1);
+	}
+
+	@Test
+	void searchFindsErrorsByCardText() {
+		var body = assertThat(mvc.get().uri("/api/books/{id}/errors", bookId).param("q", "HikariPool connection timeout"))
+			.hasStatusOk().bodyJson();
+		body.extractingPath("$.content[*].errorId").asArray().containsExactly(port);
+		body.extractingPath("$.recognizedFixedValue").isNull();
+	}
+
+	@Test
+	void searchSkipsWeakAccidentalMatches() {
+		// "실패"만 겹치는 오류는 1등 점수의 20%에 못 미쳐서 빠진다
+		var body = assertThat(mvc.get().uri("/api/books/{id}/errors", bookId).param("q", "세션 만료 후 엔티티 접근 실패"))
+			.hasStatusOk().bodyJson();
+		body.extractingPath("$.content[*].errorId").asArray().contains(lazy).doesNotContain(failure, port);
 	}
 
 	@Test
