@@ -1,16 +1,19 @@
-import type { Book, BooksQuery, Category, ErrorEntry, ErrorPage, ErrorSearchMeta, ErrorsQuery, Page } from './models';
+import type { Book, BooksQuery, CardDetail, Category, ErrorDetail, ErrorEntry, ErrorPage, ErrorSearchMeta, ErrorsQuery, Page } from './models';
 
 export interface Catalog {
   books(query: BooksQuery, signal: AbortSignal): Promise<Page<Book>>;
   book(id: number, signal: AbortSignal): Promise<Book | null>;
   categories(signal: AbortSignal): Promise<Category[]>;
   errors(bookId: number, query: ErrorsQuery, signal: AbortSignal): Promise<ErrorPage>;
+  error(id: number, signal: AbortSignal): Promise<ErrorDetail | null>;
+  card(id: number, signal: AbortSignal): Promise<CardDetail | null>;
 }
 
 type PageInfo = Omit<Page<unknown>, 'content'>;
 type ApiPage<T> = Page<T> | { content: T[]; page: PageInfo };
 type ApiBook = Book | (Omit<Book, 'id'> & { bookId: number });
 type ApiError = Omit<ErrorEntry, 'firstFinder'> & { firstFinder: string | { nickname: string } };
+type ApiErrorDetail = Omit<ErrorDetail, 'error'> & { error: Omit<ApiError, 'rep'> };
 type ApiErrorPage = (ApiPage<ApiError> & ErrorSearchMeta)
   | { content: ApiError[]; meta: ErrorSearchMeta & { page: PageInfo } };
 
@@ -23,6 +26,10 @@ function readBook(book: ApiBook): Book {
 function readPage<T>(response: ApiPage<T>): Page<T> {
   const { totalElements, totalPages } = 'page' in response ? response.page : response;
   return { content: response.content, totalElements, totalPages };
+}
+
+function readError<T extends Pick<ApiError, 'firstFinder'>>({ firstFinder, ...entry }: T) {
+  return { ...entry, firstFinder: typeof firstFinder === 'string' ? firstFinder : firstFinder.nickname };
 }
 
 const apiBase = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '');
@@ -67,15 +74,17 @@ const apiCatalog: Catalog = {
     const page = 'meta' in result ? readPage({ content: result.content, page: result.meta.page }) : readPage(result);
     return {
       ...page,
-      content: page.content.map(({ firstFinder, ...entry }) => ({
-        ...entry,
-        firstFinder: typeof firstFinder === 'string' ? firstFinder : firstFinder.nickname,
-      })),
+      content: page.content.map(readError),
       recognizedFixedValue: metadata.recognizedFixedValue,
       fixedMatchCount: metadata.fixedMatchCount,
       similarCount: metadata.similarCount,
     };
   },
+  async error(id, signal) {
+    const detail = await request<ApiErrorDetail>(`/errors/${id}`, signal, true);
+    return detail && { ...detail, error: readError(detail.error) };
+  },
+  card: (id, signal) => request<CardDetail>(`/cards/${id}`, signal, true),
 };
 
 export const demoMode = import.meta.env.VITE_DATA_SOURCE !== 'api';

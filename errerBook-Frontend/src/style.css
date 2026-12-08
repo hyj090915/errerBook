@@ -99,6 +99,9 @@ h3 { font-size: 1.0625rem; line-height: 1.36; font-weight: 660; letter-spacing: 
 .error-index-header { padding-block: .55rem; background: var(--paper); color: var(--muted); font-size: .8125rem; border-radius: var(--radius) var(--radius) 0 0; }
 .error-index li { border-top: 1px solid var(--line); }
 .error-card { padding-block: .78rem; }
+.error-card:hover { background: var(--paper); }
+.error-card:is(:hover, :focus-visible) h3 { text-decoration: underline; text-underline-offset: 3px; }
+.error-card:focus-visible { outline-offset: -3px; }
 .entry-number { font-weight: 600; font-size: .8125rem; overflow-wrap: anywhere; }
 .error-description, .error-excerpt { min-width: 0; }
 .error-excerpt { display: flex; align-items: center; gap: .35rem; margin-top: .22rem; color: #344b67; font-size: .8125rem; }

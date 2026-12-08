@@ -16,37 +16,56 @@ const categories: Category[] = [
 
 type Sample = [
   title: string, category: string, difficulty: Difficulty, fixedValue: string | null,
-  snapshot: string, cause: string | null, likes: number, views: number,
+  snapshot: string, cause: string | null, likes: number, views: number, solution?: string,
 ];
 
+const springCode = `@Transactional(readOnly = true)
+public UserDto findUser(Long id) {
+    User user = userRepository.findById(id).orElseThrow();
+    return UserDto.from(user);
+}`;
+
 const spring: Sample[] = [
-  ['지연 로딩 프록시 초기화 실패', 'RUNTIME', 'MEDIUM', 'LazyInitializationException', 'LazyInitializationException: could not initialize proxy [User#<ID>] - no Session', '트랜잭션이 끝난 후 지연 로딩 필드에 접근했어요.', 48, 312],
-  ['빈 순환 참조', 'CONFIG', 'MEDIUM', 'BeanCurrentlyInCreationException', 'BeanCurrentlyInCreationException: Requested bean is currently in creation', '두 빈이 서로를 생성자로 주입하고 있어요.', 21, 180],
-  ['CORS 정책으로 요청 차단', 'NETWORK', 'EASY', 'CORS', "CORS policy: No 'Access-Control-Allow-Origin' header is present", '요청 출처가 서버의 CORS 허용 목록에 없어요.', 37, 401],
-  ['포트 8080이 이미 사용 중', 'CONFIG', 'BEGINNER', 'Port 8080 was already in use', 'Web server failed to start. Port 8080 was already in use.', '실행 중인 다른 프로세스가 같은 포트를 사용하고 있어요.', 15, 220],
-  ['JSON 직렬화 무한 순환', 'RUNTIME', 'MEDIUM', 'StackOverflowError', 'StackOverflowError at com.fasterxml.jackson.databind.ser', '양방향 연관관계가 있는 엔티티를 그대로 응답으로 반환했어요.', 12, 95],
-  ['엔티티 기본 생성자 없음', 'SYNTAX', 'EASY', 'InstantiationException', 'InstantiationException: No default constructor for entity: <NAME>', '엔티티에 인자 없는 생성자가 빠져 있어요.', 6, 40],
-  ['JWT 서명 검증 실패', 'CONFIG', 'HARD', 'SignatureException', 'SignatureException: JWT signature does not match locally computed signature', '토큰 발급과 검증에 서로 다른 서명 키를 사용했어요.', 4, 33],
+  ['지연 로딩 프록시 초기화 실패', 'RUNTIME', 'MEDIUM', 'LazyInitializationException', 'LazyInitializationException: could not initialize proxy [User#<ID>] - no Session', '트랜잭션이 끝난 후 지연 로딩 필드에 접근했어요.', 48, 312,
+    '서비스의 읽기 트랜잭션 안에서 응답 DTO를 만드세요. 목록 조회에서 연관 엔티티가 항상 필요하다면 쿼리에 fetch join을 적용해 함께 조회하세요.'],
+  ['빈 순환 참조', 'CONFIG', 'MEDIUM', 'BeanCurrentlyInCreationException', 'BeanCurrentlyInCreationException: Requested bean is currently in creation', '두 빈이 서로를 생성자로 주입하고 있어요.', 21, 180,
+    '양쪽 빈이 공유하는 책임을 별도의 컴포넌트로 옮겨 의존 방향을 한쪽으로 통일하세요.'],
+  ['CORS 정책으로 요청 차단', 'NETWORK', 'EASY', 'CORS', "CORS policy: No 'Access-Control-Allow-Origin' header is present", '요청 출처가 서버의 CORS 허용 목록에 없어요.', 37, 401,
+    'Spring의 CORS 설정에 프론트 주소의 스킴, 호스트, 포트를 포함하세요. 브라우저 개발자 도구에서 OPTIONS 응답의 허용 출처를 확인하세요.'],
+  ['포트 8080이 이미 사용 중', 'CONFIG', 'BEGINNER', 'Port 8080 was already in use', 'Web server failed to start. Port 8080 was already in use.', '실행 중인 다른 프로세스가 같은 포트를 사용하고 있어요.', 15, 220,
+    '8080을 사용 중인 프로세스를 확인하고, 계속 실행해야 하는 서비스라면 이 앱의 server.port를 비어 있는 포트로 바꾸세요.'],
+  ['JSON 직렬화 무한 순환', 'RUNTIME', 'MEDIUM', 'StackOverflowError', 'StackOverflowError at com.fasterxml.jackson.databind.ser', '양방향 연관관계가 있는 엔티티를 그대로 응답으로 반환했어요.', 12, 95,
+    '응답 DTO에 필요한 필드만 담고, 관련 객체는 식별자나 요약 필드로 표현하세요.'],
+  ['엔티티 기본 생성자 없음', 'SYNTAX', 'EASY', 'InstantiationException', 'InstantiationException: No default constructor for entity: <NAME>', '엔티티에 인자 없는 생성자가 빠져 있어요.', 6, 40,
+    'JPA가 인스턴스를 만들 수 있도록 엔티티에 protected 기본 생성자를 추가하세요.'],
+  ['JWT 서명 검증 실패', 'CONFIG', 'HARD', 'SignatureException', 'SignatureException: JWT signature does not match locally computed signature', '토큰 발급과 검증에 서로 다른 서명 키를 사용했어요.', 4, 33,
+    '발급기와 검증기가 같은 알고리즘과 키 버전을 바라보는지 확인하세요. 비대칭 서명은 발급 키에 대응하는 공개 키로 검증하세요.'],
   ['저장했는데 행이 두 번 들어감', 'LOGIC', 'MEDIUM', null, '저장 버튼을 누른 뒤 같은 내용의 행이 두 개 생겨요.', null, 0, 0],
 ];
 
 const volumes: Array<[string, string, Sample[]]> = [
   ['SPR', 'Spring', spring],
   ['RCT', 'React', [
-    ['렌더링이 반복되다 멈춤', 'RUNTIME', 'EASY', 'Too many re-renders', 'Too many re-renders. React limits the number of renders.', '렌더링 중에 상태를 바꾸는 코드가 반복 실행돼요.', 12, 87],
-    ['리스트 항목 키 누락', 'SYNTAX', 'BEGINNER', 'unique "key" prop', 'Each child in a list should have a unique "key" prop.', '배열로 렌더링한 항목에 고유한 key가 없어요.', 7, 50],
+    ['렌더링이 반복되다 멈춤', 'RUNTIME', 'EASY', 'Too many re-renders', 'Too many re-renders. React limits the number of renders.', '렌더링 중에 상태를 바꾸는 코드가 반복 실행돼요.', 12, 87,
+      '사용자 동작에 따른 상태 변경을 이벤트 핸들러 안으로 옮기세요. onClick에는 호출 결과 대신 함수를 전달하세요.'],
+    ['리스트 항목 키 누락', 'SYNTAX', 'BEGINNER', 'unique "key" prop', 'Each child in a list should have a unique "key" prop.', '배열로 렌더링한 항목에 고유한 key가 없어요.', 7, 50,
+      'map에서 반환하는 최상위 요소의 key에 데이터의 고유 ID를 쓰세요. 목록을 재정렬해도 같은 항목의 key는 유지되어야 해요.'],
   ]],
   ['DB', 'DB', [
-    ['고유 값이 중복됨', 'DB', 'EASY', '1062', 'ERROR 1062: Duplicate entry for key <KEY>', '유니크 인덱스가 적용된 열에 기존 값이 다시 들어왔어요.', 8, 66],
+    ['고유 값이 중복됨', 'DB', 'EASY', '1062', 'ERROR 1062: Duplicate entry for key <KEY>', '유니크 인덱스가 적용된 열에 기존 값이 다시 들어왔어요.', 8, 66,
+      '메시지에 나온 인덱스를 확인하세요. 기존 행을 갱신하려는 요청이라면 해당 행의 식별자로 UPDATE하고, 신규 값이어야 한다면 중복을 안내하세요.'],
   ]],
   ['JAVA', 'Java', [
-    ['값이 없는 객체에 접근', 'RUNTIME', 'BEGINNER', 'NullPointerException', 'java.lang.NullPointerException: Cannot invoke method on null', '객체가 초기화되기 전에 메서드를 호출했어요.', 11, 72],
+    ['값이 없는 객체에 접근', 'RUNTIME', 'BEGINNER', 'NullPointerException', 'java.lang.NullPointerException: Cannot invoke method on null', '객체가 초기화되기 전에 메서드를 호출했어요.', 11, 72,
+      '스택 트레이스에서 처음 등장하는 애플리케이션 코드 줄을 확인하세요. 그 객체를 만드는 경로에서 null이 가능한지 확인하고 호출 전에 처리하세요.'],
   ]],
   ['GIT', 'Git', [
-    ['원격 브랜치 푸시 거절', 'CONFIG', 'EASY', 'non-fast-forward', '[rejected] main -> main (non-fast-forward)', '원격 브랜치에 로컬에 없는 커밋이 있어요.', 9, 68],
+    ['원격 브랜치 푸시 거절', 'CONFIG', 'EASY', 'non-fast-forward', '[rejected] main -> main (non-fast-forward)', '원격 브랜치에 로컬에 없는 커밋이 있어요.', 9, 68,
+      'git fetch로 원격에 추가된 커밋을 가져오고 로컬 변경과 비교하세요. 팀이 사용하는 merge 또는 rebase 방식으로 통합하고 다시 푸시하세요.'],
   ]],
   ['PY', 'Python', [
-    ['모듈을 찾을 수 없음', 'DEPENDENCY', 'BEGINNER', 'ModuleNotFoundError', 'ModuleNotFoundError: No module named <NAME>', '현재 활성화된 환경에 패키지가 설치되어 있지 않아요.', 6, 42],
+    ['모듈을 찾을 수 없음', 'DEPENDENCY', 'BEGINNER', 'ModuleNotFoundError', 'ModuleNotFoundError: No module named <NAME>', '현재 활성화된 환경에 패키지가 설치되어 있지 않아요.', 6, 42,
+      '프로젝트 가상 환경을 활성화한 뒤 같은 인터프리터로 python -m pip를 실행해 의존성을 설치하세요.'],
   ]],
   ['INF', 'Infra', []],
   ['NODE', 'Node.js', []],
@@ -104,6 +123,32 @@ export const demoCatalog: Catalog = {
   },
   async categories() {
     return categories;
+  },
+  async error(id) {
+    const bookIndex = Math.floor(id / 100) - 1;
+    const error = entries[bookIndex]?.find((entry) => entry.errorId === id);
+    if (!error) return null;
+    return { error, book: books[bookIndex], representativeCardId: error.rep ? id : null };
+  },
+  async card(id) {
+    const bookIndex = Math.floor(id / 100) - 1;
+    const index = id % 100 - 1;
+    const entry = entries[bookIndex]?.[index];
+    const [, , samples] = volumes[bookIndex] ?? [];
+    const [, , , , , , , , solution] = samples?.[index] ?? [];
+    if (!entry?.rep?.causeSummary || !solution) return null;
+
+    return {
+      title: entry.name,
+      rawType: entry.snapshotType,
+      rawText: entry.snapshot,
+      codeFile: id === 101 ? 'UserService.java' : null,
+      code: id === 101 ? springCode : null,
+      cause: entry.rep.causeSummary,
+      solution,
+      author: { nickname: entry.firstFinder },
+      likeCount: entry.rep.likeCount,
+    };
   },
   async errors(bookId, { q, category, difficulty, sort, page, size }) {
     const needle = q.toLowerCase();

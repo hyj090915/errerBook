@@ -40,6 +40,24 @@ export interface ErrorEntry {
   } | null;
 }
 
+export interface ErrorDetail {
+  error: Omit<ErrorEntry, 'rep'>;
+  book: Pick<Book, 'id' | 'name' | 'code'>;
+  representativeCardId: number | null;
+}
+
+export interface CardDetail {
+  title: string;
+  rawType: ErrorEntry['snapshotType'];
+  rawText: string | null;
+  codeFile: string | null;
+  code: string | null;
+  cause: string | null;
+  solution: string | null;
+  author: { nickname: string };
+  likeCount: number;
+}
+
 export const bookSorts = { errors: '오류 많은 순', name: '이름순', recent: '최근 등록순' };
 export const errorSorts = { popular: '인기순', recent: '최신순', number: '번호순' };
 
