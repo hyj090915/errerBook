@@ -4,6 +4,9 @@ import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-do
 import { demoMode } from './catalog';
 import { BookErrors } from './pages/book-errors';
 import { Bookshelf } from './pages/bookshelf';
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-600.css';
 import './style.css';
 
 function App() {
@@ -19,7 +22,7 @@ function App() {
       <header className="site-header">
         <div className="header-inner">
           <Link to="/" className="wordmark" aria-label="에러 도감 책장">
-            <span className="brand-icon" aria-hidden="true">{'{ }'}</span>에러 도감
+            <span className="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" width="17" height="17"><path d="m3 8 9-4 9 4-9 4-9-4Zm0 4 9 4 9-4M3 16l9 4 9-4" strokeLinecap="round" strokeLinejoin="round" /></svg></span>에러 도감
           </Link>
           {demoMode && <span className="sample-label">샘플 데이터</span>}
         </div>

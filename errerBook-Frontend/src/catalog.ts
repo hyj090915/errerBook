@@ -7,7 +7,18 @@ export interface Catalog {
   errors(bookId: number, query: ErrorsQuery, signal: AbortSignal): Promise<ErrorPage>;
 }
 
-type ApiPage<T> = Page<T> | { content: T[]; page: Omit<Page<T>, 'content'> };
+type PageInfo = Omit<Page<unknown>, 'content'>;
+type ApiPage<T> = Page<T> | { content: T[]; page: PageInfo };
+type ApiBook = Book | (Omit<Book, 'id'> & { bookId: number });
+type ApiError = Omit<ErrorEntry, 'firstFinder'> & { firstFinder: string | { nickname: string } };
+type ApiErrorPage = (ApiPage<ApiError> & ErrorSearchMeta)
+  | { content: ApiError[]; meta: ErrorSearchMeta & { page: PageInfo } };
+
+function readBook(book: ApiBook): Book {
+  if ('id' in book) return book;
+  const { bookId, ...fields } = book;
+  return { ...fields, id: bookId };
+}
 
 function readPage<T>(response: ApiPage<T>): Page<T> {
   const { totalElements, totalPages } = 'page' in response ? response.page : response;
@@ -39,20 +50,30 @@ async function request<T>(path: string, signal: AbortSignal, allowMissing = fals
 
 const apiCatalog: Catalog = {
   async books(query, signal) {
-    return readPage(await request<ApiPage<Book>>(withQuery('/books', { ...query }), signal));
+    const page = readPage(await request<ApiPage<ApiBook>>(withQuery('/books', { ...query }), signal));
+    return { ...page, content: page.content.map(readBook) };
   },
-  book: (id, signal) => request<Book>(`/books/${id}`, signal, true),
+  async book(id, signal) {
+    const book = await request<ApiBook>(`/books/${id}`, signal, true);
+    return book ? readBook(book) : null;
+  },
   categories: (signal) => request<Category[]>('/categories', signal),
   async errors(bookId, query, signal) {
-    const result = await request<ApiPage<ErrorEntry> & ErrorSearchMeta>(
+    const result = await request<ApiErrorPage>(
       withQuery(`/books/${bookId}/errors`, { ...query }),
       signal,
     );
+    const metadata = 'meta' in result ? result.meta : result;
+    const page = 'meta' in result ? readPage({ content: result.content, page: result.meta.page }) : readPage(result);
     return {
-      ...readPage(result),
-      recognizedFixedValue: result.recognizedFixedValue,
-      fixedMatchCount: result.fixedMatchCount,
-      similarCount: result.similarCount,
+      ...page,
+      content: page.content.map(({ firstFinder, ...entry }) => ({
+        ...entry,
+        firstFinder: typeof firstFinder === 'string' ? firstFinder : firstFinder.nickname,
+      })),
+      recognizedFixedValue: metadata.recognizedFixedValue,
+      fixedMatchCount: metadata.fixedMatchCount,
+      similarCount: metadata.similarCount,
     };
   },
 };
