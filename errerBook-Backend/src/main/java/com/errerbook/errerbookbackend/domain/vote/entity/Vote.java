@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain.vote;
+package com.errerbook.errerbookbackend.domain.vote.entity;
 
 import java.time.LocalDateTime;
 
@@ -7,6 +7,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -19,15 +22,18 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import com.errerbook.errerbookbackend.common.persistence.IdentifiedEntity;
-import com.errerbook.errerbookbackend.domain.card.Card;
-import com.errerbook.errerbookbackend.domain.user.User;
+import com.errerbook.errerbookbackend.domain.card.entity.Card;
+import com.errerbook.errerbookbackend.domain.user.entity.User;
 
 @Entity
 @Table(name = "votes")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Vote extends IdentifiedEntity {
+public class Vote {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "card_id", nullable = false)

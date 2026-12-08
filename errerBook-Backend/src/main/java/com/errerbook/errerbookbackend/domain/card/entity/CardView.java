@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain.card;
+package com.errerbook.errerbookbackend.domain.card.entity;
 
 import java.time.LocalDate;
 import java.util.Objects;
@@ -7,6 +7,9 @@ import java.util.UUID;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -18,14 +21,17 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-import com.errerbook.errerbookbackend.common.persistence.IdentifiedEntity;
-import com.errerbook.errerbookbackend.domain.user.User;
+import com.errerbook.errerbookbackend.domain.user.entity.User;
 
 @Entity
 @Table(name = "card_views")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class CardView extends IdentifiedEntity {
+public class CardView {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "card_id", nullable = false)

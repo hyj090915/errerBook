@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain.card;
+package com.errerbook.errerbookbackend.domain.card.entity;
 
 public enum HttpMethod {
 	GET,

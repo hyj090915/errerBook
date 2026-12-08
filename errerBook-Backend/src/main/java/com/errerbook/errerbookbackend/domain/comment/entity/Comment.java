@@ -1,10 +1,13 @@
-package com.errerbook.errerbookbackend.domain.comment;
+package com.errerbook.errerbookbackend.domain.comment.entity;
 
 import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -19,9 +22,8 @@ import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import com.errerbook.errerbookbackend.common.persistence.IdentifiedEntity;
-import com.errerbook.errerbookbackend.domain.card.Card;
-import com.errerbook.errerbookbackend.domain.user.User;
+import com.errerbook.errerbookbackend.domain.card.entity.Card;
+import com.errerbook.errerbookbackend.domain.user.entity.User;
 
 @Entity
 @Table(name = "comments")
@@ -29,7 +31,11 @@ import com.errerbook.errerbookbackend.domain.user.User;
 @SQLRestriction("deleted_at IS NULL")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Comment extends IdentifiedEntity {
+public class Comment {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "card_id", nullable = false)
