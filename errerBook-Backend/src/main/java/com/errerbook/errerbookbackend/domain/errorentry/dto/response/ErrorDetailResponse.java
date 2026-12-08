@@ -1,12 +1,12 @@
-package com.errerbook.errerbookbackend.domain.errorentry.dto;
+package com.errerbook.errerbookbackend.domain.errorentry.dto.response;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 import com.errerbook.errerbookbackend.domain.card.entity.RawType;
-import com.errerbook.errerbookbackend.domain.category.dto.CategoryResponse;
+import com.errerbook.errerbookbackend.domain.category.dto.response.CategoryResponse;
 import com.errerbook.errerbookbackend.domain.errorentry.entity.Difficulty;
-import com.errerbook.errerbookbackend.domain.user.dto.AuthorResponse;
+import com.errerbook.errerbookbackend.domain.user.dto.response.AuthorResponse;
 
 // GET /api/errors/{errorId} 오류 상세. 카드 본문은 GET /api/cards/{cardId}로 따로 받음
 public record ErrorDetailResponse(

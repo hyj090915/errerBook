@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain.book.dto;
+package com.errerbook.errerbookbackend.domain.book.dto.response;
 
 // GET /api/books 책장 목록 항목
 public record BookListItemResponse(

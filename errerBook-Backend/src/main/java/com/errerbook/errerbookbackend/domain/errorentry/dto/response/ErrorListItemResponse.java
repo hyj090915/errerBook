@@ -1,9 +1,9 @@
-package com.errerbook.errerbookbackend.domain.errorentry.dto;
+package com.errerbook.errerbookbackend.domain.errorentry.dto.response;
 
 import com.errerbook.errerbookbackend.domain.card.entity.RawType;
-import com.errerbook.errerbookbackend.domain.category.dto.CategoryResponse;
+import com.errerbook.errerbookbackend.domain.category.dto.response.CategoryResponse;
 import com.errerbook.errerbookbackend.domain.errorentry.entity.Difficulty;
-import com.errerbook.errerbookbackend.domain.user.dto.AuthorResponse;
+import com.errerbook.errerbookbackend.domain.user.dto.response.AuthorResponse;
 
 // GET /api/books/{bookId}/errors 오류 목록 항목
 public record ErrorListItemResponse(

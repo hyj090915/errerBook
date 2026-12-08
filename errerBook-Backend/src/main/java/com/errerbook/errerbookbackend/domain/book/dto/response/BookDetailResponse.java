@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain.book.dto;
+package com.errerbook.errerbookbackend.domain.book.dto.response;
 
 // GET /api/books/{bookId} 오류 목록 화면 상단 제목, 오류 수
 public record BookDetailResponse(

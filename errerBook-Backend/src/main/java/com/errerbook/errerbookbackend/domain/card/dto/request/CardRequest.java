@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain.card.dto;
+package com.errerbook.errerbookbackend.domain.card.dto.request;
 
 import java.util.List;
 
