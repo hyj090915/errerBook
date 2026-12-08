@@ -26,4 +26,10 @@ class SeedDataTests {
 			.containsExactlyInAnyOrder("SPR", "RCT", "DB", "JAVA", "GIT", "PY", "INF",
 				"NODE", "DKR", "LNX", "C", "TS", "ETC");
 	}
+
+	@Test
+	void fillsLogoUrlForEveryBookExceptEtc() {
+		assertThat(jdbc.queryForList("SELECT code FROM books WHERE logo_url IS NULL", String.class))
+			.containsExactly("ETC");
+	}
 }

@@ -1,0 +1,12 @@
+UPDATE books SET logo_url = 'https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/spring/spring-original.svg' WHERE code = 'SPR';
+UPDATE books SET logo_url = 'https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/react/react-original.svg' WHERE code = 'RCT';
+UPDATE books SET logo_url = 'https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/mysql/mysql-original.svg' WHERE code = 'DB';
+UPDATE books SET logo_url = 'https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/java/java-original.svg' WHERE code = 'JAVA';
+UPDATE books SET logo_url = 'https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/git/git-original.svg' WHERE code = 'GIT';
+UPDATE books SET logo_url = 'https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/python/python-original.svg' WHERE code = 'PY';
+UPDATE books SET logo_url = 'https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/kubernetes/kubernetes-original.svg' WHERE code = 'INF';
+UPDATE books SET logo_url = 'https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/nodejs/nodejs-original.svg' WHERE code = 'NODE';
+UPDATE books SET logo_url = 'https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/docker/docker-original.svg' WHERE code = 'DKR';
+UPDATE books SET logo_url = 'https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/linux/linux-original.svg' WHERE code = 'LNX';
+UPDATE books SET logo_url = 'https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/c/c-original.svg' WHERE code = 'C';
+UPDATE books SET logo_url = 'https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/typescript/typescript-original.svg' WHERE code = 'TS';
