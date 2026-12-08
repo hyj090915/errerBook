@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain.card;
+package com.errerbook.errerbookbackend.domain.card.entity;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -8,6 +8,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -23,18 +26,22 @@ import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import com.errerbook.errerbookbackend.common.persistence.IdentifiedEntity;
-import com.errerbook.errerbookbackend.domain.errorentry.ErrorEntry;
-import com.errerbook.errerbookbackend.domain.user.User;
+import com.errerbook.errerbookbackend.domain.errorentry.entity.ErrorEntry;
+import com.errerbook.errerbookbackend.domain.user.entity.User;
 
 @Entity
 @Table(name = "cards")
-@DynamicUpdate
+@DynamicUpdate // UPDATE할 때 전체 컬럼 대신 실제로 바뀐 컬럼만 SQL에 넣는다.
 @SQLDelete(sql = "UPDATE cards SET deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL")
-@SQLRestriction("deleted_at IS NULL")
+// 엔티티를 삭제하면 DELETE 대신 deleted_at에 지금 시각을 넣는 UPDATE를 실행해요.
+@SQLRestriction("deleted_at IS NULL") //이 엔티티를 조회하는 모든 쿼리에 deleted_at IS NULL 조건을 자동으로 붙여서 삭제된 행을 숨겨요.
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Card extends IdentifiedEntity {
+public class Card {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "error_entry_id", nullable = false)

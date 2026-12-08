@@ -1,4 +1,4 @@
-package com.errerbook.errerbookbackend.domain.errorentry;
+package com.errerbook.errerbookbackend.domain.errorentry.entity;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -8,6 +8,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -19,18 +22,21 @@ import lombok.Setter;
 
 import org.hibernate.annotations.CreationTimestamp;
 
-import com.errerbook.errerbookbackend.common.persistence.IdentifiedEntity;
-import com.errerbook.errerbookbackend.domain.book.Book;
-import com.errerbook.errerbookbackend.domain.card.Card;
-import com.errerbook.errerbookbackend.domain.card.RawType;
-import com.errerbook.errerbookbackend.domain.category.Category;
-import com.errerbook.errerbookbackend.domain.user.User;
+import com.errerbook.errerbookbackend.domain.book.entity.Book;
+import com.errerbook.errerbookbackend.domain.card.entity.Card;
+import com.errerbook.errerbookbackend.domain.card.entity.RawType;
+import com.errerbook.errerbookbackend.domain.category.entity.Category;
+import com.errerbook.errerbookbackend.domain.user.entity.User;
 
 @Entity
 @Table(name = "error_entries")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class ErrorEntry extends IdentifiedEntity {
+public class ErrorEntry {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "book_id", nullable = false)
