@@ -45,13 +45,14 @@ function ErrorExcerpt({ entry }: { entry: ErrorEntry }) {
   );
 }
 
-export function ErrorCard({ entry }: { entry: ErrorEntry }) {
+export function ErrorCard({ entry, listSearch }: { entry: ErrorEntry; listSearch: string }) {
   const difficulty = difficulties[entry.difficulty];
   return (
-    <article className="error-card">
+    <Link className="error-card" to={`/errors/${entry.errorId}`} state={{ listSearch }}
+      aria-labelledby={`error-title-${entry.errorId}`}>
       <code className="entry-number">{entry.code}</code>
       <div className="error-description">
-        <h3>{entry.name}</h3>
+        <h3 id={`error-title-${entry.errorId}`}>{entry.name}</h3>
         <ErrorExcerpt entry={entry} />
         {entry.rep?.causeSummary && <p className="cause" title={entry.rep.causeSummary}>{entry.rep.causeSummary}</p>}
         <p className="finder">최초 발견 {entry.firstFinder}</p>
@@ -66,6 +67,6 @@ export function ErrorCard({ entry }: { entry: ErrorEntry }) {
         <span>{entry.cardCount ? `정리 ${entry.cardCount}장` : '정리 없음'}</span>
         {entry.rep && <span>좋아요 {entry.rep.likeCount} · 조회 {entry.rep.viewCount}</span>}
       </div>
-    </article>
+    </Link>
   );
 }

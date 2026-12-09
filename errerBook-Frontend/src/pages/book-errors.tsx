@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { catalog } from '../catalog';
 import { ErrorCard } from '../components/cards';
 import { LoadState, Pagination, SearchForm, SortSelect, useCatalogParams } from '../components/catalog-controls';
@@ -51,6 +51,7 @@ function BookContents({ id }: { id: number }) {
 }
 
 function ErrorList({ book, categories }: { book: Book; categories: Category[] }) {
+  const { search } = useLocation();
   const { params, q, page, sort, update, selectPage } = useCatalogParams(errorSorts, 'popular');
   const categoryParam = params.get('category') ?? '';
   const category = categories.some((entry) => entry.code === categoryParam) ? categoryParam : '';
@@ -106,7 +107,9 @@ function ErrorList({ book, categories }: { book: Book; categories: Category[] })
           {errors.data.content.length ? <>
             <div className="error-index">
               <div className="error-index-header" aria-hidden="true"><span>도감 번호</span><span>오류 및 예외명</span><span>분류</span><span>정리 기록</span></div>
-              <ul>{errors.data.content.map((entry) => <li key={entry.errorId}><ErrorCard entry={entry} /></li>)}</ul>
+              <ul>{errors.data.content.map((entry) => (
+                <li key={entry.errorId}><ErrorCard entry={entry} listSearch={search} /></li>
+              ))}</ul>
             </div>
             <Pagination page={page} count={errors.data.totalPages} onChange={selectPage} />
           </> : (

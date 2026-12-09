@@ -4,10 +4,12 @@ import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-do
 import { demoMode } from './catalog';
 import { BookErrors } from './pages/book-errors';
 import { Bookshelf } from './pages/bookshelf';
+import { ErrorDetailPage } from './pages/error-detail';
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-600.css';
 import './style.css';
+import './error-detail.css';
 
 function App() {
   const { pathname } = useLocation();
@@ -30,6 +32,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Bookshelf />} />
         <Route path="/books/:bookId" element={<BookErrors />} />
+        <Route path="/errors/:errorId" element={<ErrorDetailPage />} />
         <Route path="*" element={
           <main id="main" className="page-container">
             <div className="notice">
