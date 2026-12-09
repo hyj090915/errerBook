@@ -42,9 +42,9 @@ class ErrorDetailApiTests {
 
 		target = entry(1, "지연 로딩 프록시 초기화 실패", "RUNTIME", "LazyInitializationException");
 		sameCategory = entry(2, "지연 로딩 컬렉션 초기화 실패", "RUNTIME", "LazyInitializationException");
-		otherCategory = entry(3, "지연 로딩 설정 누락", "CONFIG", null);
+		otherCategory = entry(3, "프록시 서버 설정 누락", "CONFIG", null);
 		unrelated = entry(4, "포트 충돌", "CONFIG", "8080");
-		deletedEntry = entry(5, "지연 로딩 프록시 초기화 실패 복사본", "RUNTIME", "LazyInitializationException");
+		deletedEntry = entry(5, "지연 로딩 복사본", "RUNTIME", "LazyInitializationException");
 		jdbc.update("UPDATE error_entries SET deleted_at = NOW() WHERE id = ?", deletedEntry);
 
 		topCard = card(target, "fetch join으로 해결", 12, 0, 30.0);
@@ -55,6 +55,8 @@ class ErrorDetailApiTests {
 		jdbc.update("UPDATE error_entries SET representative_card_id = ?, representative_score = 30 WHERE id = ?",
 			topCard, target);
 		assertThat(middle).isPositive();
+		// InnoDB FULLTEXT는 새 행을 바로 반영하지 않을 수 있어서, 인덱스를 동기화한 뒤 검색한다
+		jdbc.execute("OPTIMIZE TABLE error_entries, cards");
 	}
 
 	@AfterEach
@@ -74,6 +76,8 @@ class ErrorDetailApiTests {
 		body.extractingPath("$.error.firstFinder.nickname").isEqualTo("error-detail");
 		body.extractingPath("$.error.cardCount").isEqualTo(3);
 		body.extractingPath("$.error.createdAt").isNotNull();
+		body.extractingPath("$.error.rep.likeCount").isEqualTo(12);
+		body.extractingPath("$.error.rep.causeSummary").isEqualTo("fetch join으로 해결");
 		body.extractingPath("$.book.code").isEqualTo("TED");
 		body.extractingPath("$.representativeCardId").isEqualTo(topCard);
 		body.extractingPath("$.cards[*].title").asArray()
@@ -98,6 +102,7 @@ class ErrorDetailApiTests {
 	void errorWithoutCardsHasNullRepresentative() {
 		var body = assertThat(mvc.get().uri("/api/errors/{id}", unrelated)).hasStatusOk().bodyJson();
 		body.extractingPath("$.representativeCardId").isNull();
+		body.extractingPath("$.error.rep").isNull();
 		body.extractingPath("$.cards").asArray().isEmpty();
 		body.extractingPath("$.error.cardCount").isEqualTo(0);
 	}

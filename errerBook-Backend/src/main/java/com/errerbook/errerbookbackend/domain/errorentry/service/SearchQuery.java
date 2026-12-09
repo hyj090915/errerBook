@@ -1,10 +1,14 @@
 package com.errerbook.errerbookbackend.domain.errorentry.service;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-// 오류 검색어 정리 결과. fixedValue는 고정 값 일치 비교용, fulltext는 FULLTEXT 검색용
+// 오류 검색어 정리 결과. fixedValue는 고정 값 일치 비교용, fulltext는 FULLTEXT BOOLEAN MODE 검색용
 public record SearchQuery(String fixedValue, String fulltext) {
 
 	// FULLTEXT ngram 토큰 최소 길이
@@ -23,6 +27,16 @@ public record SearchQuery(String fixedValue, String fulltext) {
 		Pattern.compile("\\b\\d{6,}\\b")
 	);
 
+	// BOOLEAN MODE 연산자. 검색어에 섞여 있으면 의미가 바뀌어서 공백으로 바꾼다
+	private static final Pattern BOOLEAN_OPERATORS = Pattern.compile("[+\\-<>()~*\"@]");
+
+	// 오류 원문에 흔한 영어 단어. 어디에나 있어서 검색 점수만 흐리므로 FULLTEXT에서 뺀다
+	private static final Set<String> STOPWORDS = Set.of(
+		"a", "an", "and", "are", "as", "at", "be", "been", "but", "by", "can", "cannot", "could", "did", "do",
+		"does", "for", "from", "has", "have", "if", "in", "into", "is", "it", "its", "no", "not", "of", "on",
+		"or", "so", "such", "that", "the", "then", "there", "these", "this", "to", "was", "were", "will",
+		"with", "would");
+
 	private static final Pattern EXCEPTION_CLASS =
 		Pattern.compile("\\b(?:[a-z_$][\\w$]*\\.)*([A-Z][\\w$]*(?:Exception|Error))\\b");
 	private static final Pattern ERROR_CODE =
@@ -39,8 +53,16 @@ public record SearchQuery(String fixedValue, String fulltext) {
 		}
 		cleaned = cleaned.replaceAll("\\s+", " ").strip();
 
-		String fulltext = cleaned.length() >= MIN_FULLTEXT_LENGTH ? cleaned : null;
-		return new SearchQuery(extractFixedValue(cleaned), fulltext);
+		return new SearchQuery(extractFixedValue(cleaned), toFulltext(cleaned));
+	}
+
+	// FULLTEXT용 텍스트. 연산자, 흔한 영어 단어, ngram 최소 길이보다 짧은 단어를 빼고 남는 게 없으면 null
+	public static String toFulltext(String text) {
+		String value = Arrays.stream(BOOLEAN_OPERATORS.matcher(text).replaceAll(" ").split("\\s+"))
+			.filter(word -> word.length() >= MIN_FULLTEXT_LENGTH)
+			.filter(word -> !STOPWORDS.contains(word.toLowerCase(Locale.ROOT)))
+			.collect(Collectors.joining(" "));
+		return value.isEmpty() ? null : value;
 	}
 
 	// 예외 클래스, 오류 코드, HTTP 상태 순서로 처음 찾은 값. 패키지 이름은 뺀다

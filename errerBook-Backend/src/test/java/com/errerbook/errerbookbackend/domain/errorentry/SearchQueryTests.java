@@ -42,10 +42,19 @@ class SearchQueryTests {
 			"2026-12-08T14:08:55.242+09:00 request 3f2b8c1e-1a2b-4c3d-8e9f-0a1b2c3d4e5f failed");
 		assertThat(query.fixedValue()).isNull();
 		assertThat(query.fulltext()).isEqualTo("request failed");
+		assertThat(SearchQuery.parse("could not initialize proxy - no Session").fulltext())
+			.isEqualTo("initialize proxy Session");
 	}
 
 	@Test
 	void skipsFulltextForTooShortQuery() {
 		assertThat(SearchQuery.parse("a").fulltext()).isNull();
+	}
+
+	@Test
+	void removesBooleanModeOperators() {
+		assertThat(SearchQuery.parse("! [rejected] main -> main (non-fast-forward)").fulltext())
+			.isEqualTo("[rejected] main main non fast forward");
+		assertThat(SearchQuery.toFulltext("\"+-")).isNull();
 	}
 }
