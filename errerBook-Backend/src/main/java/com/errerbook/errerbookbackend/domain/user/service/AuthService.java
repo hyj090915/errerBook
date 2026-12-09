@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 
 import com.errerbook.errerbookbackend.domain.user.dto.request.SignupRequest;
+import com.errerbook.errerbookbackend.domain.user.dto.response.NicknameCheckResponse;
 import com.errerbook.errerbookbackend.domain.user.entity.User;
 import com.errerbook.errerbookbackend.domain.user.repository.UserRepository;
 import com.errerbook.errerbookbackend.global.exception.BusinessException;
@@ -43,5 +44,17 @@ public class AuthService {
 			throw new BusinessException(
 					userRepository.existsByEmail(email) ? ErrorCode.DUPLICATE_EMAIL : ErrorCode.DUPLICATE_NICKNAME);
 		}
+	}
+
+	// 가입 전 닉네임 사용 가능 여부. 회원가입과 같은 규칙(앞뒤 공백 제거, 2~20자)으로 본다.
+	public NicknameCheckResponse checkNickname(String rawNickname) {
+		String nickname = rawNickname.trim();
+		if (nickname.isEmpty()) {
+			throw new BusinessException(ErrorCode.INVALID_INPUT, "닉네임을 입력해 주세요.");
+		}
+		if (nickname.length() < 2 || nickname.length() > 20) {
+			throw new BusinessException(ErrorCode.INVALID_INPUT, "닉네임은 2자 이상 20자 이하로 입력해 주세요.");
+		}
+		return new NicknameCheckResponse(!userRepository.existsByNickname(nickname));
 	}
 }
