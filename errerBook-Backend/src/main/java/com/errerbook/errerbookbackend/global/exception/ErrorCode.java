@@ -22,6 +22,7 @@ public enum ErrorCode {
 	NOT_AUTHOR(HttpStatus.FORBIDDEN, "작성자만 수정하거나 삭제할 수 있습니다."),
 
 	// 회원
+	DUPLICATE_EMAIL(HttpStatus.CONFLICT, "이미 가입된 이메일입니다."),
 	DUPLICATE_NICKNAME(HttpStatus.CONFLICT, "이미 사용 중인 닉네임입니다."),
 
 	// 카드

@@ -2,7 +2,9 @@ package com.errerbook.errerbookbackend.global.exception;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -30,6 +32,16 @@ public class GlobalExceptionHandler {
 	})
 	public ResponseEntity<ErrorResponse> handleBadRequest(Exception e) {
 		return toResponse(ErrorCode.INVALID_INPUT, ErrorCode.INVALID_INPUT.getMessage());
+	}
+
+	// @Valid 검증 실패. 첫 번째로 걸린 필드의 메시지를 보여줌
+	@ExceptionHandler(MethodArgumentNotValidException.class)
+	public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException e) {
+		String message = e.getBindingResult().getFieldErrors().stream()
+				.findFirst()
+				.map(FieldError::getDefaultMessage)
+				.orElse(ErrorCode.INVALID_INPUT.getMessage());
+		return toResponse(ErrorCode.INVALID_INPUT, message);
 	}
 
 	// 없는 주소
