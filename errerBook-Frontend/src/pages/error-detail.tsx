@@ -2,7 +2,7 @@ import { useCallback, useId, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { catalog } from '../catalog';
 import { LoadState } from '../components/catalog-controls';
-import { difficulties, type ErrorDetail } from '../models';
+import { difficulties, type CardSummary, type ErrorDetail } from '../models';
 import { useResource } from '../use-resource';
 
 export function ErrorDetailPage() {
@@ -62,11 +62,20 @@ function ErrorContents({ id }: { id: number }) {
 }
 
 function DetailBody({ detail }: { detail: ErrorDetail }) {
-  const { error, representativeCardId } = detail;
+  const { error, representativeCardId, cards } = detail;
+  const { search } = useLocation();
+  const requestedId = new URLSearchParams(search).get('card');
+  const requestedCard = cards.find(({ cardId }) => String(cardId) === requestedId);
+  const selected = requestedCard
+    ?? cards.find(({ cardId }) => cardId === representativeCardId)
+    ?? cards.find(({ folded }) => !folded)
+    ?? cards[0];
+  const selectedId = selected?.cardId;
+  const isRepresentative = selectedId !== undefined && selectedId === representativeCardId;
   const load = useCallback(async (signal: AbortSignal) => {
-    if (representativeCardId === null) return null;
-    return (await catalog).card(representativeCardId, signal);
-  }, [representativeCardId]);
+    if (selectedId === undefined) return null;
+    return (await catalog).card(selectedId, signal);
+  }, [selectedId]);
   const resource = useResource(load);
   const card = resource.status === 'ready' ? resource.data : null;
   const rawText = card?.rawText?.trim() ? card.rawText : null;
@@ -75,49 +84,107 @@ function DetailBody({ detail }: { detail: ErrorDetail }) {
   const messageLabel = messageType === 'SYMPTOM' ? '오류 증상' : (rawText ? '오류 메시지 원문' : '오류 메시지 요약');
 
   return (
-    <div className="detail-layout">
-      <div className="detail-content">
-        {message && <TextBlock key={messageLabel} label={messageLabel} text={message} />}
-
-        <section className="detail-solution" aria-labelledby="solution-title">
-          <h2 id="solution-title">대표 해결법</h2>
-          {representativeCardId === null ? (
-            <p className="detail-empty">아직 대표 해결법이 없어요.</p>
-          ) : resource.status !== 'ready' ? (
-            <LoadState failed={resource.status === 'failed'} retry={resource.retry} />
-          ) : card ? (
-            <>
-              {card.title !== error.name && <h3 className="solution-title">{card.title}</h3>}
-              <div className="solution-body">
-                {card.cause?.trim() && <><h3>발생 원인</h3><p>{card.cause}</p></>}
-                {card.solution?.trim() ? (
-                  <><h3>해결 방법</h3><p>{card.solution}</p></>
-                ) : <p className="detail-empty">해결 방법이 기록되지 않았어요.</p>}
-                {card.code?.trim() && <TextBlock label="코드" filename={card.codeFile} text={card.code} />}
-              </div>
-            </>
-          ) : (
-            <p className="detail-empty">대표 해결법을 찾을 수 없어요.</p>
+    <>
+      {requestedId !== null && !requestedCard && (
+        <p className="solution-selection-note" role="status">선택한 카드를 이 오류에서 찾을 수 없어요.</p>
+      )}
+      <div className="detail-layout">
+        <div className="detail-rail">
+          {cards.length > 1 && (
+            <CardPicker cards={cards} selectedId={selectedId} representativeCardId={representativeCardId} />
           )}
-        </section>
-      </div>
-
-      <aside className="detail-record" aria-label="도감 기록">
-        <div className="detail-record-face">
-          <p className="detail-record-book"><code>{detail.book.code}</code><span>{detail.book.name} 도감</span></p>
-          <p className="detail-record-number">{error.code}</p>
-          <dl>
-            <div><dt>분류</dt><dd>{error.category.name} · {difficulties[error.difficulty].label}</dd></div>
-            <div><dt>최초 발견</dt><dd>{error.firstFinder}</dd></div>
-            <div><dt>해결 기록</dt><dd>{error.cardCount}장</dd></div>
-            {card && <>
-              <div><dt>대표 해결법 작성</dt><dd>{card.author.nickname}</dd></div>
-              <div><dt>도움이 됐어요</dt><dd>{card.likeCount}</dd></div>
-            </>}
-          </dl>
+          <aside className="detail-record" aria-label="도감 기록">
+            <div className="detail-record-face">
+              <p className="detail-record-book"><code>{detail.book.code}</code><span>{detail.book.name} 도감</span></p>
+              <p className="detail-record-number">{error.code}</p>
+              <dl>
+                <div><dt>분류</dt><dd>{error.category.name} · {difficulties[error.difficulty].label}</dd></div>
+                <div><dt>최초 발견</dt><dd>{error.firstFinder}</dd></div>
+                <div><dt>해결 기록</dt><dd>{error.cardCount}장</dd></div>
+                {card && <>
+                  <div><dt>카드 작성자</dt><dd>{card.author.nickname}</dd></div>
+                  <div><dt>도움이 됐어요</dt><dd>{card.likeCount}</dd></div>
+                </>}
+              </dl>
+            </div>
+          </aside>
         </div>
-      </aside>
-    </div>
+        <div className="detail-content">
+          {message && <TextBlock key={`${selectedId}-${messageLabel}`} label={messageLabel} text={message} />}
+
+          <section className="detail-solution" aria-labelledby="solution-title" aria-busy={selected && resource.status === 'loading' ? true : undefined}>
+            <h2 id="solution-title">{isRepresentative ? '대표 해결법' : '해결법'}</h2>
+            {selectedId === undefined ? (
+              <p className="detail-empty">아직 등록된 해결법이 없어요.</p>
+            ) : resource.status !== 'ready' ? (
+              <LoadState failed={resource.status === 'failed'} retry={resource.retry} />
+            ) : card ? (
+              <>
+                {card.title !== error.name && <h3 className="solution-title">{card.title}</h3>}
+                <div className="solution-body">
+                  {card.cause?.trim() && <><h3>발생 원인</h3><p>{card.cause}</p></>}
+                  {card.solution?.trim() ? (
+                    <><h3>해결 방법</h3><p>{card.solution}</p></>
+                  ) : <p className="detail-empty">해결 방법이 기록되지 않았어요.</p>}
+                  {card.code?.trim() && <TextBlock label="코드" filename={card.codeFile} text={card.code} />}
+                </div>
+              </>
+            ) : (
+              <p className="detail-empty" role="status">이 해결법을 찾을 수 없어요.</p>
+            )}
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function CardPicker({ cards, selectedId, representativeCardId }: {
+  cards: CardSummary[];
+  selectedId?: number;
+  representativeCardId: number | null;
+}) {
+  const { search, state } = useLocation();
+  const isFolded = (card: CardSummary) => card.folded && card.cardId !== representativeCardId;
+  const foldedCards = cards.filter(isFolded);
+
+  const cardLink = (card: CardSummary) => {
+    const params = new URLSearchParams(search);
+    params.set('card', String(card.cardId));
+    const isSelected = card.cardId === selectedId;
+    const summary = card.solutionSummary || card.causeSummary;
+
+    return (
+      <li key={card.cardId}>
+        <Link to={{ search: `?${params}` }} state={state} replace={isSelected}
+          className="solution-option" aria-current={isSelected ? 'true' : undefined}>
+          <span className="solution-option-name">
+            <strong>{card.title}</strong>
+            {isSelected && <span className="solution-selection-check" aria-hidden="true">✓</span>}
+          </span>
+          <span className="solution-option-meta">
+            {card.cardId === representativeCardId && <span className="solution-representative">대표</span>}
+            {card.author.nickname} · 도움 {card.likeCount}
+          </span>
+          {summary && <span className="solution-option-summary">{summary}</span>}
+        </Link>
+      </li>
+    );
+  };
+
+  return (
+    <nav className="solution-picker" aria-labelledby="solution-picker-title">
+      <h2 id="solution-picker-title">해결법 카드</h2>
+      <div className="solution-options">
+        <ul>{cards.filter((card) => !isFolded(card)).map(cardLink)}</ul>
+        {foldedCards.length > 0 && (
+          <details open={foldedCards.some(({ cardId }) => cardId === selectedId) || undefined}>
+            <summary>평가 낮은 카드 {foldedCards.length}장</summary>
+            <ul>{foldedCards.map(cardLink)}</ul>
+          </details>
+        )}
+      </div>
+    </nav>
   );
 }
 

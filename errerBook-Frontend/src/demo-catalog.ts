@@ -1,5 +1,5 @@
 import type { Catalog } from './catalog';
-import type { Book, Category, Difficulty, ErrorEntry, Page } from './models';
+import type { Book, CardDetail, CardSummary, Category, Difficulty, ErrorEntry, Page } from './models';
 
 const categories: Category[] = [
   { code: 'SYNTAX', name: '문법', colorHex: '#C9423F', tintHex: '#FBECEB' },
@@ -24,6 +24,37 @@ public UserDto findUser(Long id) {
     User user = userRepository.findById(id).orElseThrow();
     return UserDto.from(user);
 }`;
+
+type DemoCard = CardDetail & Pick<CardSummary, 'cardId' | 'folded'>;
+
+const springAlternatives: DemoCard[] = [
+  {
+    cardId: 10001,
+    title: '조회 쿼리에 fetch join 적용',
+    author: { nickname: '쿼리노트' },
+    rawType: 'RAW',
+    rawText: 'LazyInitializationException: failed to lazily initialize a collection of role: User.orders',
+    cause: '영속성 컨텍스트를 벗어난 뒤 화면에서 주문 목록을 읽었어요.',
+    solution: '주문 내역이 필요한 조회에만 fetch join을 사용하고, 조회 결과를 트랜잭션 안에서 DTO로 변환하세요.',
+    codeFile: 'UserRepository.java',
+    code: '@Query("select u from User u left join fetch u.orders where u.id = :id")\nOptional<User> findWithOrders(Long id);',
+    likeCount: 17,
+    folded: false,
+  },
+  {
+    cardId: 10002,
+    title: '조회 화면용 DTO 쿼리 사용',
+    author: { nickname: '스프링로그' },
+    rawType: 'RAW',
+    rawText: 'LazyInitializationException: could not initialize proxy [Department#<ID>] - no Session',
+    cause: '화면에 필요한 이름을 지연 로딩으로 가져오고 있었어요.',
+    solution: '조회 쿼리에서 화면에 필요한 열만 골라 DTO로 반환하세요.',
+    codeFile: null,
+    code: null,
+    likeCount: 1,
+    folded: true,
+  },
+];
 
 const spring: Sample[] = [
   ['지연 로딩 프록시 초기화 실패', 'RUNTIME', 'MEDIUM', 'LazyInitializationException', 'LazyInitializationException: could not initialize proxy [User#<ID>] - no Session', '트랜잭션이 끝난 후 지연 로딩 필드에 접근했어요.', 48, 312,
@@ -80,20 +111,48 @@ const books = volumes.map<Book>(([code, name, samples], index) => ({
   id: index + 1, code, name, logoUrl: null, errorCount: samples.length,
 }));
 
-const entries = volumes.map(([, , samples], index) => samples.map<ErrorEntry>(
-  ([name, category, difficulty, fixedValue, snapshot, causeSummary, likeCount, viewCount], ordinal) => ({
-    errorId: (index + 1) * 100 + ordinal + 1,
-    code: `${books[index].code}-${String(ordinal + 1).padStart(3, '0')}`,
-    name,
-    category: categories.find((item) => item.code === category) ?? categories[9],
-    difficulty,
-    fixedValue,
-    snapshot,
-    snapshotType: fixedValue ? 'RAW' : 'SYMPTOM',
-    firstFinder: '샘플 사용자',
-    cardCount: causeSummary ? 1 : 0,
-    rep: causeSummary ? { causeSummary, likeCount, viewCount } : null,
-  }),
+const samplesByBook = volumes.map(([, , samples], index) => samples.map(
+  ([name, category, difficulty, fixedValue, snapshot, causeSummary, likeCount, viewCount, solution], ordinal) => {
+    const errorId = (index + 1) * 100 + ordinal + 1;
+    const snapshotType = fixedValue ? 'RAW' : 'SYMPTOM';
+    const firstFinder = '샘플 사용자';
+    const deck: DemoCard[] = [];
+    if (causeSummary && solution) {
+      deck.push({
+        cardId: errorId,
+        title: name,
+        rawType: snapshotType,
+        rawText: snapshot,
+        codeFile: errorId === 101 ? 'UserService.java' : null,
+        code: errorId === 101 ? springCode : null,
+        cause: causeSummary,
+        solution,
+        author: { nickname: firstFinder },
+        likeCount,
+        folded: false,
+      });
+    }
+    if (errorId === 101) deck.push(...springAlternatives);
+
+    const error: ErrorEntry = {
+      errorId,
+      code: `${books[index].code}-${String(ordinal + 1).padStart(3, '0')}`,
+      name,
+      category: categories.find((item) => item.code === category) ?? categories[9],
+      difficulty,
+      fixedValue,
+      snapshot,
+      snapshotType,
+      firstFinder,
+      cardCount: deck.length,
+      rep: causeSummary ? { causeSummary, likeCount, viewCount } : null,
+    };
+    return { error, deck };
+  },
+));
+const entries = samplesByBook.map((samples) => samples.map(({ error }) => error));
+const demoCardsById = new Map(samplesByBook.flatMap((samples) =>
+  samples.flatMap(({ deck }) => deck.map((card) => [card.cardId, card] as const)),
 ));
 
 function paginate<T>(items: T[], page: number, size: number): Page<T> {
@@ -126,29 +185,20 @@ export const demoCatalog: Catalog = {
   },
   async error(id) {
     const bookIndex = Math.floor(id / 100) - 1;
-    const error = entries[bookIndex]?.find((entry) => entry.errorId === id);
-    if (!error) return null;
-    return { error, book: books[bookIndex], representativeCardId: error.rep ? id : null };
+    const sample = samplesByBook[bookIndex]?.find(({ error }) => error.errorId === id);
+    if (!sample) return null;
+    const { error, deck } = sample;
+    return {
+      error,
+      book: books[bookIndex],
+      representativeCardId: deck[0]?.cardId ?? null,
+      cards: deck.map(({ cardId, title, author, likeCount, folded, cause, solution }) => ({
+        cardId, title, author, likeCount, folded, causeSummary: cause, solutionSummary: solution,
+      })),
+    };
   },
   async card(id) {
-    const bookIndex = Math.floor(id / 100) - 1;
-    const index = id % 100 - 1;
-    const entry = entries[bookIndex]?.[index];
-    const [, , samples] = volumes[bookIndex] ?? [];
-    const [, , , , , , , , solution] = samples?.[index] ?? [];
-    if (!entry?.rep?.causeSummary || !solution) return null;
-
-    return {
-      title: entry.name,
-      rawType: entry.snapshotType,
-      rawText: entry.snapshot,
-      codeFile: id === 101 ? 'UserService.java' : null,
-      code: id === 101 ? springCode : null,
-      cause: entry.rep.causeSummary,
-      solution,
-      author: { nickname: entry.firstFinder },
-      likeCount: entry.rep.likeCount,
-    };
+    return demoCardsById.get(id) ?? null;
   },
   async errors(bookId, { q, category, difficulty, sort, page, size }) {
     const needle = q.toLowerCase();
