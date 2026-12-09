@@ -44,18 +44,26 @@ export interface ErrorDetail {
   error: Omit<ErrorEntry, 'rep'>;
   book: Pick<Book, 'id' | 'name' | 'code'>;
   representativeCardId: number | null;
+  cards: CardSummary[];
 }
 
-export interface CardDetail {
+export interface CardSummary {
+  cardId: number;
   title: string;
+  author: { nickname: string };
+  likeCount: number;
+  causeSummary: string | null;
+  solutionSummary: string | null;
+  folded: boolean;
+}
+
+export interface CardDetail extends Pick<CardSummary, 'title' | 'author' | 'likeCount'> {
   rawType: ErrorEntry['snapshotType'];
   rawText: string | null;
   codeFile: string | null;
   code: string | null;
   cause: string | null;
   solution: string | null;
-  author: { nickname: string };
-  likeCount: number;
 }
 
 export const bookSorts = { errors: '오류 많은 순', name: '이름순', recent: '최근 등록순' };
