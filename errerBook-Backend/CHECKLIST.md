@@ -3,7 +3,7 @@
 기준: 에러도감 ERD · API 명세 (와이어프레임 최종본)
 갱신: 2026.12.09
 
-진행: 33개 중 16개 완료
+진행: 33개 중 17개 완료
 
 > 이슈는 이 체크리스트 항목 단위로 만들고, PR이 머지되면 해당 항목을 체크함
 
@@ -25,7 +25,7 @@
 - [x] `POST /auth/signup` 회원가입 (BCrypt)
 - [x] `GET /auth/nickname-check` 닉네임 중복 확인
 - [x] `POST /auth/login` 토큰 발급
-- [ ] `GET /users/me` 내 정보
+- [x] `GET /users/me` 내 정보
 
 ## 3. categories · books
 
