@@ -13,7 +13,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
 
+import com.errerbook.errerbookbackend.domain.user.dto.request.LoginRequest;
 import com.errerbook.errerbookbackend.domain.user.dto.request.SignupRequest;
+import com.errerbook.errerbookbackend.domain.user.dto.response.LoginResponse;
 import com.errerbook.errerbookbackend.domain.user.dto.response.NicknameCheckResponse;
 import com.errerbook.errerbookbackend.domain.user.service.AuthService;
 
@@ -28,6 +30,11 @@ public class AuthController {
 	@ResponseStatus(HttpStatus.CREATED)
 	public void signup(@Valid @RequestBody SignupRequest request) {
 		authService.signup(request);
+	}
+
+	@PostMapping("/login")
+	public LoginResponse login(@Valid @RequestBody LoginRequest request) {
+		return authService.login(request);
 	}
 
 	@GetMapping("/nickname-check")
