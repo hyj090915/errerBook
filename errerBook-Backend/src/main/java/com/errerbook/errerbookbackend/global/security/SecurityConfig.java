@@ -13,7 +13,7 @@ import lombok.RequiredArgsConstructor;
 
 // 세션 없이 Authorization: Bearer 토큰만으로 사용자를 확인한다.
 // 토큰이 있으면 검증하고, 잘못됐으면 공개 API여도 401 INVALID_TOKEN.
-// URL별 로그인 필수 규칙은 권한 적용 작업에서 추가한다. 지금은 모든 요청을 연다.
+// URL별 로그인 필수 규칙은 권한 적용 작업에서 추가한다. 지금은 내 정보만 막고 나머지는 연다.
 @Configuration
 @RequiredArgsConstructor
 public class SecurityConfig {
@@ -28,7 +28,9 @@ public class SecurityConfig {
 				.httpBasic(AbstractHttpConfigurer::disable)
 				.logout(AbstractHttpConfigurer::disable)
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-				.authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+				.authorizeHttpRequests(auth -> auth
+						.requestMatchers("/api/users/me").authenticated()
+						.anyRequest().permitAll())
 				.oauth2ResourceServer(oauth2 -> oauth2
 						.jwt(jwt -> { })
 						.authenticationEntryPoint(authenticationEntryPoint))
