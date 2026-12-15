@@ -39,7 +39,7 @@ public class CardService {
 	private final RepresentativeCardService representativeCardService;
 	private final ImageUrlResolver imageUrlResolver;
 
-	// 카드 본문 조회. viewerId는 로그인 사용자(인증 전이라 지금은 항상 null), guestKey는 비로그인 쿠키
+	// 카드 본문 조회. viewerId는 로그인 사용자, guestKey는 비로그인 쿠키. 둘 중 하나만 값이 있다
 	@Transactional
 	public CardDetailResponse findDetail(Long cardId, Long viewerId, UUID guestKey) {
 		Long errorEntryId = cardRepository.findErrorEntryId(cardId)

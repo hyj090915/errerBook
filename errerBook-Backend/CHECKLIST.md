@@ -1,9 +1,9 @@
 # 에러도감 백엔드 체크리스트
 
 기준: 에러도감 ERD · API 명세 (와이어프레임 최종본)
-갱신: 2026.12.09
+갱신: 2026.12.15
 
-진행: 33개 중 17개 완료
+진행: 33개 중 25개 완료
 
 > 이슈는 이 체크리스트 항목 단위로 만들고, PR이 머지되면 해당 항목을 체크함
 
@@ -17,7 +17,7 @@
 - [x] 로컬 샘플 데이터 (카드 많음, 적음, 없음)
 - [x] 공통 에러 응답 `{status, code, message}`
 - [x] Spring Security, JWT 발급과 검증 (Access 토큰만)
-- [ ] 권한 적용: 조회는 비로그인, 등록·투표·댓글은 로그인, 수정·삭제는 작성자만
+- [x] 권한 적용: 조회는 비로그인, 등록·투표·댓글은 로그인, 수정·삭제는 작성자만
 - [ ] S3 연결 (공개 버킷)
 
 ## 2. 인증 · users
@@ -43,7 +43,7 @@
 ## 5. cards 카드
 
 - [x] `GET /cards/{cardId}` 본문, 조회수 (비로그인)
-- [ ] 로그인 사용자 조회수, `myVote`, `isMine` 채우기
+- [x] 로그인 사용자 조회수, `myVote`, `isMine` 채우기
 - [ ] `PUT /cards/{cardId}` 수정 (작성자만)
 - [ ] `DELETE /cards/{cardId}` 소프트 삭제, 대표 카드 다시 계산
 
@@ -51,16 +51,16 @@
 
 ## 6. votes 투표
 
-- [ ] `PUT /cards/{cardId}/vote` 좋아요, 싫어요 (자기 카드 불가)
-- [ ] `DELETE /cards/{cardId}/vote` 투표 취소
+- [x] `PUT /cards/{cardId}/vote` 좋아요, 싫어요 (자기 카드 불가)
+- [x] `DELETE /cards/{cardId}/vote` 투표 취소
 
 ## 7. comments 댓글
 
 - [x] `GET /cards/{cardId}/comments` 최신순 목록
-- [ ] 목록 `isMine` 채우기
-- [ ] `POST /cards/{cardId}/comments` 작성
-- [ ] `PATCH /comments/{commentId}` 수정 (작성자만)
-- [ ] `DELETE /comments/{commentId}` 소프트 삭제 (작성자만)
+- [x] 목록 `isMine` 채우기
+- [x] `POST /cards/{cardId}/comments` 작성
+- [x] `PATCH /comments/{commentId}` 수정 (작성자만)
+- [x] `DELETE /comments/{commentId}` 소프트 삭제 (작성자만)
 
 ## 8. 등록 흐름
 
@@ -75,7 +75,7 @@
 진행 개수에 넣지 않음. 해당 API를 만들 때 같이 확인
 
 - [x] 카드 점수 공식, 조회수 구간 돌파 때 재계산
-- [ ] 투표할 때 점수 바로 재계산
+- [x] 투표할 때 점수 바로 재계산
 - [x] 대표 카드 갱신 (조회수 구간 돌파)
 - [ ] 대표 카드 갱신 (카드 생성, 투표, 삭제)
 - [x] 카드 접힘 `folded`

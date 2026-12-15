@@ -37,6 +37,14 @@ public interface CardRepository extends JpaRepository<Card, Long> {
 	@Query("select c.viewCount from Card c where c.id = :cardId")
 	int findViewCount(Long cardId);
 
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query("""
+		update Card c
+		set c.likeCount = c.likeCount + :likeDelta, c.dislikeCount = c.dislikeCount + :dislikeDelta
+		where c.id = :cardId
+		""")
+	int adjustVoteCounts(Long cardId, int likeDelta, int dislikeDelta);
+
 	// 점수 = (like - dislike) * 2 + ln(view + 1)
 	@Modifying(flushAutomatically = true, clearAutomatically = true)
 	@Query(value = "UPDATE cards SET score = (like_count - dislike_count) * 2 + LN(view_count + 1) WHERE id = :cardId",
