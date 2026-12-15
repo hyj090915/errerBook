@@ -32,6 +32,9 @@ public enum ErrorCode {
 	CARD_NOT_FOUND(HttpStatus.NOT_FOUND, "카드를 찾을 수 없습니다."),
 	SELF_VOTE(HttpStatus.BAD_REQUEST, "자기 카드에는 투표할 수 없습니다."),
 
+	// 댓글
+	COMMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "댓글을 찾을 수 없습니다."),
+
 	// 업로드
 	INVALID_FILE(HttpStatus.BAD_REQUEST, "jpg, png, webp 형식의 5MB 이하 파일만 올릴 수 있습니다.");
 

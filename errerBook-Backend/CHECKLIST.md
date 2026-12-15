@@ -3,7 +3,7 @@
 기준: 에러도감 ERD · API 명세 (와이어프레임 최종본)
 갱신: 2026.12.15
 
-진행: 33개 중 22개 완료
+진행: 33개 중 25개 완료
 
 > 이슈는 이 체크리스트 항목 단위로 만들고, PR이 머지되면 해당 항목을 체크함
 
@@ -58,9 +58,9 @@
 
 - [x] `GET /cards/{cardId}/comments` 최신순 목록
 - [x] 목록 `isMine` 채우기
-- [ ] `POST /cards/{cardId}/comments` 작성
-- [ ] `PATCH /comments/{commentId}` 수정 (작성자만)
-- [ ] `DELETE /comments/{commentId}` 소프트 삭제 (작성자만)
+- [x] `POST /cards/{cardId}/comments` 작성
+- [x] `PATCH /comments/{commentId}` 수정 (작성자만)
+- [x] `DELETE /comments/{commentId}` 소프트 삭제 (작성자만)
 
 ## 8. 등록 흐름
 

@@ -7,11 +7,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 
+import com.errerbook.errerbookbackend.domain.card.entity.Card;
 import com.errerbook.errerbookbackend.domain.card.repository.CardRepository;
 import com.errerbook.errerbookbackend.domain.comment.dto.response.CommentResponse;
 import com.errerbook.errerbookbackend.domain.comment.entity.Comment;
 import com.errerbook.errerbookbackend.domain.comment.repository.CommentRepository;
 import com.errerbook.errerbookbackend.domain.user.dto.response.AuthorResponse;
+import com.errerbook.errerbookbackend.domain.user.entity.User;
+import com.errerbook.errerbookbackend.domain.user.repository.UserRepository;
 import com.errerbook.errerbookbackend.global.common.PageInfo;
 import com.errerbook.errerbookbackend.global.common.PageResponse;
 import com.errerbook.errerbookbackend.global.exception.BusinessException;
@@ -26,6 +29,7 @@ public class CommentService {
 
 	private final CardRepository cardRepository;
 	private final CommentRepository commentRepository;
+	private final UserRepository userRepository;
 
 	// viewerId는 로그인 사용자. 비로그인이면 null
 	public PageResponse<CommentResponse> findPage(Long cardId, Long viewerId, int page, int size) {
@@ -39,6 +43,41 @@ public class CommentService {
 		return new PageResponse<>(
 			result.getContent().stream().map(comment -> toResponse(comment, viewerId)).toList(),
 			new PageInfo(result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages()));
+	}
+
+	@Transactional
+	public CommentResponse create(Long cardId, Long userId, String content) {
+		Card card = cardRepository.findById(cardId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.CARD_NOT_FOUND));
+		// 토큰은 맞는데 사용자가 없으면 다시 로그인하게 한다
+		User user = userRepository.findById(userId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.INVALID_TOKEN));
+		Comment comment = commentRepository.saveAndFlush(new Comment(card, user, content.strip()));
+		return toResponse(comment, userId);
+	}
+
+	@Transactional
+	public CommentResponse update(Long commentId, Long userId, String content) {
+		Comment comment = findOwnComment(commentId, userId);
+		comment.setContent(content.strip());
+		// 수정 시각(updated_at)을 응답에 담으려고 바로 반영한다
+		commentRepository.flush();
+		return toResponse(comment, userId);
+	}
+
+	// @SQLDelete로 deleted_at만 채우는 소프트 삭제
+	@Transactional
+	public void delete(Long commentId, Long userId) {
+		commentRepository.delete(findOwnComment(commentId, userId));
+	}
+
+	private Comment findOwnComment(Long commentId, Long userId) {
+		Comment comment = commentRepository.findById(commentId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.COMMENT_NOT_FOUND));
+		if (!comment.getUser().getId().equals(userId)) {
+			throw new BusinessException(ErrorCode.NOT_AUTHOR);
+		}
+		return comment;
 	}
 
 	private static CommentResponse toResponse(Comment comment, Long viewerId) {
