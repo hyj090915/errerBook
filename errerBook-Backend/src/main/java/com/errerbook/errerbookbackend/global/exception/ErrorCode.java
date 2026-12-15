@@ -30,7 +30,12 @@ public enum ErrorCode {
 	BOOK_NOT_FOUND(HttpStatus.NOT_FOUND, "도감을 찾을 수 없습니다."),
 	ERROR_NOT_FOUND(HttpStatus.NOT_FOUND, "오류를 찾을 수 없습니다."),
 	CARD_NOT_FOUND(HttpStatus.NOT_FOUND, "카드를 찾을 수 없습니다."),
+	CATEGORY_NOT_FOUND(HttpStatus.BAD_REQUEST, "없는 카테고리입니다."),
+	NUMBER_CONFLICT(HttpStatus.CONFLICT, "같은 도감에 등록이 몰렸습니다. 잠시 후 다시 등록해 주세요."),
 	SELF_VOTE(HttpStatus.BAD_REQUEST, "자기 카드에는 투표할 수 없습니다."),
+
+	// 댓글
+	COMMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "댓글을 찾을 수 없습니다."),
 
 	// 업로드
 	INVALID_FILE(HttpStatus.BAD_REQUEST, "jpg, png, webp 형식의 5MB 이하 파일만 올릴 수 있습니다.");
