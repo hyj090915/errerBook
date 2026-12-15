@@ -16,6 +16,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
 
+import com.errerbook.errerbookbackend.domain.card.dto.request.CardRequest;
+import com.errerbook.errerbookbackend.domain.card.dto.response.CardCreateResponse;
+import com.errerbook.errerbookbackend.domain.card.service.CardAddService;
 import com.errerbook.errerbookbackend.domain.errorentry.dto.request.ErrorCreateRequest;
 import com.errerbook.errerbookbackend.domain.errorentry.dto.response.ErrorCreateResponse;
 import com.errerbook.errerbookbackend.domain.errorentry.dto.response.ErrorDetailResponse;
@@ -31,6 +34,7 @@ public class ErrorEntryController {
 
 	private final ErrorEntryService errorEntryService;
 	private final ErrorCreateService errorCreateService;
+	private final CardAddService cardAddService;
 
 	@GetMapping("/books/{bookId}/errors")
 	public ErrorListResponse findPage(
@@ -54,5 +58,12 @@ public class ErrorEntryController {
 	@ResponseStatus(HttpStatus.CREATED)
 	public ErrorCreateResponse create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody ErrorCreateRequest request) {
 		return errorCreateService.create(LoginUser.id(jwt), request);
+	}
+
+	@PostMapping("/errors/{errorId}/cards")
+	@ResponseStatus(HttpStatus.CREATED)
+	public CardCreateResponse addCard(@PathVariable Long errorId, @AuthenticationPrincipal Jwt jwt,
+			@Valid @RequestBody CardRequest request) {
+		return cardAddService.add(errorId, LoginUser.id(jwt), request);
 	}
 }

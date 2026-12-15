@@ -3,7 +3,7 @@
 기준: 에러도감 ERD · API 명세 (와이어프레임 최종본)
 갱신: 2026.12.15
 
-진행: 33개 중 26개 완료
+진행: 33개 중 27개 완료
 
 > 이슈는 이 체크리스트 항목 단위로 만들고, PR이 머지되면 해당 항목을 체크함
 
@@ -38,7 +38,7 @@
 - [x] `GET /books/{bookId}/errors` 목록, 검색, 필터
 - [x] `GET /errors/{errorId}` 상세, 카드 요약, 비슷한 오류 3개
 - [x] `POST /errors` 새 오류와 첫 카드, 도감 번호 발급
-- [ ] `POST /errors/{errorId}/cards` 기존 오류에 카드 추가
+- [x] `POST /errors/{errorId}/cards` 기존 오류에 카드 추가
 
 ## 5. cards 카드
 
