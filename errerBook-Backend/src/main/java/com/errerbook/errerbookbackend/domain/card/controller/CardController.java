@@ -7,6 +7,8 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 
 import com.errerbook.errerbookbackend.domain.card.dto.response.CardDetailResponse;
 import com.errerbook.errerbookbackend.domain.card.service.CardService;
+import com.errerbook.errerbookbackend.global.security.LoginUser;
 
 @RestController
 @RequestMapping("/api/cards")
@@ -30,9 +33,14 @@ public class CardController {
 	@GetMapping("/{cardId}")
 	public CardDetailResponse findDetail(
 		@PathVariable Long cardId,
+		@AuthenticationPrincipal Jwt jwt,
 		@CookieValue(name = GUEST_KEY_COOKIE, required = false) String guestKeyCookie,
 		HttpServletResponse response
 	) {
+		Long viewerId = LoginUser.idOrNull(jwt);
+		if (viewerId != null) {
+			return cardService.findDetail(cardId, viewerId, null);
+		}
 		UUID guestKey = parse(guestKeyCookie);
 		if (guestKey == null) {
 			guestKey = UUID.randomUUID();
@@ -44,7 +52,6 @@ public class CardController {
 				.build()
 				.toString());
 		}
-		// 인증 전이라 로그인 사용자 id는 null
 		return cardService.findDetail(cardId, null, guestKey);
 	}
 

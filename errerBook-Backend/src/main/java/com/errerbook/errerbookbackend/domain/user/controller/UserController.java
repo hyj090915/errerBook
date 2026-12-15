@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 
 import com.errerbook.errerbookbackend.domain.user.dto.response.MeResponse;
 import com.errerbook.errerbookbackend.domain.user.service.UserService;
+import com.errerbook.errerbookbackend.global.security.LoginUser;
 
 @RestController
 @RequestMapping("/api/users")
@@ -18,9 +19,8 @@ public class UserController {
 
 	private final UserService userService;
 
-	// 로그인 필수 주소라 jwt는 항상 있다. subject에 userId가 들어 있다.
 	@GetMapping("/me")
 	public MeResponse me(@AuthenticationPrincipal Jwt jwt) {
-		return userService.getMe(Long.valueOf(jwt.getSubject()));
+		return userService.getMe(LoginUser.id(jwt));
 	}
 }
