@@ -1,16 +1,28 @@
 package com.errerbook.errerbookbackend.domain.errorentry.controller;
 
+import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
 
+import com.errerbook.errerbookbackend.domain.errorentry.dto.request.ErrorCreateRequest;
+import com.errerbook.errerbookbackend.domain.errorentry.dto.response.ErrorCreateResponse;
 import com.errerbook.errerbookbackend.domain.errorentry.dto.response.ErrorDetailResponse;
 import com.errerbook.errerbookbackend.domain.errorentry.dto.response.ErrorListResponse;
+import com.errerbook.errerbookbackend.domain.errorentry.service.ErrorCreateService;
 import com.errerbook.errerbookbackend.domain.errorentry.service.ErrorEntryService;
+import com.errerbook.errerbookbackend.global.security.LoginUser;
 
 @RestController
 @RequestMapping("/api")
@@ -18,6 +30,7 @@ import com.errerbook.errerbookbackend.domain.errorentry.service.ErrorEntryServic
 public class ErrorEntryController {
 
 	private final ErrorEntryService errorEntryService;
+	private final ErrorCreateService errorCreateService;
 
 	@GetMapping("/books/{bookId}/errors")
 	public ErrorListResponse findPage(
@@ -35,5 +48,11 @@ public class ErrorEntryController {
 	@GetMapping("/errors/{errorId}")
 	public ErrorDetailResponse findDetail(@PathVariable Long errorId) {
 		return errorEntryService.findDetail(errorId);
+	}
+
+	@PostMapping("/errors")
+	@ResponseStatus(HttpStatus.CREATED)
+	public ErrorCreateResponse create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody ErrorCreateRequest request) {
+		return errorCreateService.create(LoginUser.id(jwt), request);
 	}
 }

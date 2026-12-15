@@ -18,4 +18,8 @@ public interface ErrorEntryRepository extends JpaRepository<ErrorEntry, Long> {
 		where e.id = :errorId and e.deletedAt is null
 		""")
 	Optional<ErrorEntry> findDetail(Long errorId);
+
+	// 새 도감 번호를 정할 때 쓴다. 책에 오류가 없으면 0
+	@Query("select coalesce(max(e.number), 0) from ErrorEntry e where e.book.id = :bookId")
+	int findMaxNumber(Long bookId);
 }
