@@ -27,7 +27,7 @@ public class CommentService {
 	private final CardRepository cardRepository;
 	private final CommentRepository commentRepository;
 
-	// viewerId는 로그인 사용자(인증 전이라 지금은 항상 null)
+	// viewerId는 로그인 사용자. 비로그인이면 null
 	public PageResponse<CommentResponse> findPage(Long cardId, Long viewerId, int page, int size) {
 		if (page < 0 || size < 1 || size > MAX_PAGE_SIZE) {
 			throw new BusinessException(ErrorCode.INVALID_INPUT, "page는 0 이상, size는 1~100 사이여야 합니다.");
